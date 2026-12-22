@@ -1,0 +1,1513 @@
+app "MTech Payload" {
+  meta {
+    owl: 28
+    description: "Inspetor detalhado de payloads JSON das interfaces MTech para AgroCenter (multi-rotas, auditoria, PDFs embutidos e artefatos .MD para issues)"
+    version: "1.1"
+    license: "MIT"
+    category: "productivity"
+  }
+
+  requires { pacman: ["python", "poppler", "python-weasyprint"] }
+
+  edge: true
+  title: detailIdx >= 0 ? (detailData.title_text ?? "Detalhe") : (archMode ? "Importar do Arch" : "MTech Payload")
+  back: detailIdx >= 0 || archMode
+  onBack: {
+    if detailIdx >= 0 {
+      detailIdx = -1
+      pdfInfo = null
+      pdfBusy = false
+    } else if archMode {
+      archMode = false
+    }
+  }
+
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#102026"/>
+    <rect x="52" y="54" width="144" height="164" rx="22" fill="#071014" fill-opacity="0.55"/>
+    <rect x="42" y="42" width="144" height="164" rx="22" fill="#1E3640"/>
+    <path d="M42 64a22 22 0 0 1 22-22h100a22 22 0 0 1 22 22v18H42z" fill="#2A4C59"/>
+    <circle cx="66" cy="62" r="6" fill="#34D399"/>
+    <circle cx="86" cy="62" r="6" fill="#FBBF24"/>
+    <circle cx="106" cy="62" r="6" fill="#38BDF8"/>
+    <rect x="64" y="102" width="76" height="14" rx="7" fill="#E2F5EE"/>
+    <rect x="64" y="128" width="96" height="14" rx="7" fill="#7DD3C0"/>
+    <rect x="64" y="154" width="60" height="14" rx="7" fill="#38BDF8"/>
+    <circle cx="178" cy="176" r="46" fill="#071014" fill-opacity="0.45"/>
+    <circle cx="174" cy="172" r="44" fill="#10B981"/>
+    <path d="M174 128a44 44 0 0 0 0 88z" fill="#34D399"/>
+    <path d="M154 172h36m-14-16l16 16-16 16" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>"""
+
+  // Estados de navegação, arquivo e filtros
+  state filePath = "" persist
+  state tab = "painel"
+  state flt = "ALL"
+  state routeFlt = "ALL"
+  state dateFlt = "ALL"
+  state searchQuery = ""
+  state page = 1
+
+  // Navegador de arquivos do Arch
+  state archMode = false
+  state archDir = "~"
+
+  // Drill-down do registro selecionado
+  state detailIdx = -1
+  state pdfInfo = null
+  state pdfBusy = false
+  state pdfOut = ""
+
+  // Ações assíncronas e importação
+  state busyMsg = ""
+  state actionOut = ""
+  state pickedOut = ""
+  state shareAfterMd = false
+  state bannerMsg = ""
+  state bannerTone = "info"
+  state lastExportPath = ""
+  state rev = 0
+
+  let cli = "/root/.config/omalauncher/widgets/mtech_payload/cli.py"
+
+  source view = cmd("python3 ${cli} view ${sh(filePath)} ${sh(flt)} ${sh(routeFlt)} ${sh(dateFlt)} ${sh(searchQuery)} ${int(page)} #${rev}") every 5m timeout 30s json
+  let activePath = view.selected_path ?? filePath
+  source detailRes = cmd(detailIdx >= 0 && activePath != "" ? "python3 ${cli} detail ${sh(activePath)} ${int(detailIdx)}" : "echo '{\"ok\":false}'") every 5m timeout 15s json
+  source archRes = cmd(archMode ? "python3 ${cli} browse ${sh(archDir)}" : "echo '{\"ok\":false}'") every 5m timeout 15s json
+
+  on pickedOut {
+    busyMsg = ""
+    let raw = trim(pickedOut)
+    let arr = parseJson(raw)
+    let p = arr != null && len(arr) > 0 ? arr[0] : raw
+    if p != "" {
+      filePath = p
+      archMode = false
+      tab = "painel"
+      flt = "ALL"
+      routeFlt = "ALL"
+      dateFlt = "ALL"
+      searchQuery = ""
+      page = 1
+      detailIdx = -1
+      pdfInfo = null
+      bannerTone = "ok"
+      bannerMsg = "Arquivo carregado: ${p}"
+      rev = rev + 1
+    }
+  }
+
+  on pdfOut {
+    pdfBusy = false
+    if pdfOut != "" {
+      let res = parseJson(pdfOut)
+      if res != null && res.ok {
+        pdfInfo = res
+      } else {
+        bannerTone = "warn"
+        bannerMsg = res != null ? (res.err ?? "Falha ao ler PDF") : "Falha ao ler PDF"
+      }
+    }
+  }
+
+  on actionOut {
+    busyMsg = ""
+    if actionOut != "" {
+      let res = parseJson(actionOut)
+      if res != null {
+        bannerTone = res.ok ? "ok" : "warn"
+        bannerMsg = res.message ?? "Operação concluída."
+        if res.ok && (res.path ?? "") != "" {
+          lastExportPath = res.path
+          if (res.kind == "issue_md" || res.kind == "audit_zip" || res.kind == "source_zip") && shareAfterMd {
+            shareAfterMd = false
+            run("omalauncher share ${sh(res.path)}")
+          }
+        }
+        if res.kind == "clean_json" {
+          rev = rev + 1
+        }
+      } else {
+        shareAfterMd = false
+        bannerTone = "info"
+        bannerMsg = take(actionOut, 140)
+      }
+    }
+  }
+
+  let loaded = view != null
+  let ok = view.ok ?? false
+  let s = view.summary ?? {}
+  let recs = view.records ?? []
+  let files = view.files ?? []
+  let pag = view.pagination ?? {}
+  let checks = s.checks ?? []
+  let routes = s.routes ?? []
+  let schemas = s.schemas ?? []
+  let emissoes = s.emissoes ?? []
+  let produtores = s.top_produtores ?? []
+  let detailData = detailRes ?? {}
+  let ddRows = detailData.dd_rows ?? []
+  let detailAlerts = detailData.alerts ?? []
+  let archData = archRes ?? {}
+  let archDirs = archData.dirs ?? []
+  let archFiles = archData.files ?? []
+
+  // Componentes reutilizáveis
+  component KpiCard(label = "", value = "", sub = "", tone = foreground) {
+    Column {
+      weight: 1
+      padding: [10, 10]
+      background: surface
+      border: 1
+      borderColor: border
+      radius: 10 * corners
+      gap: 2
+      Text { text: label; style: small; color: muted; maxLines: 1 }
+      Text { text: value; style: title; color: tone; maxLines: 1 }
+      if sub != "" {
+        Text { text: sub; style: small; color: muted; maxLines: 1 }
+      }
+    }
+  }
+
+  component SectionHeader(title = "", right = "") {
+    Row {
+      fill: width
+      align: center
+      padding: [4, 2, 2, 2]
+      Text { text: title; style: label; color: muted; weight: 1 }
+      if right != "" {
+        Text { text: right; style: small; color: accent }
+      }
+    }
+  }
+
+  Column {
+    fill: true
+    padding: [12, 6, 12, 0]
+    gap: 8
+
+    // Banner de status / feedback
+    if busyMsg != "" {
+      Row {
+        fill: width
+        padding: [8, 10]
+        background: surface
+        border: 1
+        borderColor: accent
+        radius: 10 * corners
+        gap: 8
+        align: center
+        Text { text: "⏳ ${busyMsg}"; style: small; color: accent; weight: 1 }
+      }
+    } else if bannerMsg != "" {
+      Row {
+        fill: width
+        padding: [8, 10]
+        background: surface
+        border: 1
+        borderColor: bannerTone == "ok" ? green : (bannerTone == "warn" ? yellow : border)
+        radius: 10 * corners
+        gap: 8
+        align: center
+        Text {
+          text: bannerMsg
+          style: small
+          color: bannerTone == "ok" ? green : (bannerTone == "warn" ? yellow : foreground)
+          weight: 1
+          maxLines: 2
+        }
+        Text {
+          text: "✕"
+          style: small
+          color: muted
+          padding: [6, 2]
+          onTap: bannerMsg = ""
+        }
+      }
+    }
+
+    // =========================================================================
+    // VISÃO 1: DETALHE DO REGISTRO (DRILL-DOWN)
+    // =========================================================================
+    if detailIdx >= 0 {
+      Column {
+        scroll: true
+        weight: 1
+        fill: width
+        gap: 10
+
+        // Cabeçalho do registro
+        Column {
+          fill: width
+          padding: [12, 12]
+          background: surface
+          border: 1
+          borderColor: (detailData.has_alert ?? false) ? yellow : border
+          radius: 12 * corners
+          gap: 6
+
+          Row {
+            fill: width
+            align: center
+            gap: 8
+            Text {
+              text: detailData.title_text ?? "Registro"
+              style: title
+              color: foreground
+              weight: 1
+              maxLines: 2
+            }
+            Text {
+              text: (detailData.executed ?? false) ? "EXECUTADO" : "PENDENTE"
+              style: small
+              color: (detailData.executed ?? false) ? green : red
+              padding: [8, 3]
+              background: background
+              border: 1
+              borderColor: (detailData.executed ?? false) ? green : red
+              radius: 6 * corners
+            }
+          }
+
+          Text { text: detailData.route ?? "—"; style: small; font: mono; color: accent }
+
+          if (detailData.sub_text ?? "") != "" {
+            Text { text: detailData.sub_text; style: small; color: foreground }
+          }
+
+          Row {
+            fill: width
+            gap: 8
+            Text { text: "Ref: ${detailData.data_emissao ?? '—'}"; style: small; color: muted }
+            Text { text: "Criado: ${detailData.created_short ?? '—'}"; style: small; color: muted }
+          }
+        }
+
+        // Botão rápido: Enviar Issue .MD deste registro
+        Text {
+          fill: width
+          text: "↗ Gerar e Enviar Issue (.MD) deste registro"
+          style: label
+          align: center
+          color: background
+          padding: [10, 9]
+          background: accent
+          radius: 8 * corners
+          onTap: {
+            haptic("light")
+            shareAfterMd = true
+            busyMsg = "Gerando artefato .MD do registro..."
+            actionOut = run("python3 ${cli} export_issue_md ${sh(activePath)} ${int(detailIdx)}")
+          }
+        }
+
+        // Alertas do registro
+        if len(detailAlerts) > 0 {
+          Column {
+            fill: width
+            padding: [10, 12]
+            background: surface
+            border: 1
+            borderColor: yellow
+            radius: 10 * corners
+            gap: 4
+            Text { text: "⚠ Alertas detectados (${len(detailAlerts)})"; style: label; color: yellow }
+            for a in detailAlerts {
+              Text { text: "• ${a}"; style: small; color: foreground }
+            }
+          }
+        }
+
+        // Ações do PDF embutido (quando existir PDF64)
+        if detailData.has_pdf ?? false {
+          Column {
+            fill: width
+            padding: [12, 12]
+            background: surface
+            border: 1
+            borderColor: border
+            radius: 12 * corners
+            gap: 8
+
+            Row {
+              fill: width
+              align: center
+              Text { text: "PDF Embutido (PDF64)"; style: label; color: foreground; weight: 1 }
+              Text {
+                text: (detailData.pdf_valid ?? false) ? "Válido · ${detailData.pdf_raw_fmt ?? ''}" : "Inválido"
+                style: small
+                color: (detailData.pdf_valid ?? false) ? green : red
+              }
+            }
+
+            Row {
+              fill: width
+              gap: 8
+              Text {
+                weight: 1
+                text: pdfBusy ? "Extraindo..." : "Analisar PDF"
+                style: label
+                align: center
+                color: background
+                padding: [10, 9]
+                background: green
+                radius: 8 * corners
+                onTap: {
+                  haptic("light")
+                  pdfBusy = true
+                  pdfOut = run("python3 ${cli} pdf_inspect ${sh(activePath)} ${int(detailIdx)}")
+                }
+              }
+              Text {
+                weight: 1
+                text: "Salvar PDF"
+                style: label
+                align: center
+                color: foreground
+                padding: [10, 9]
+                background: background
+                border: 1
+                borderColor: border
+                radius: 8 * corners
+                onTap: {
+                  haptic("light")
+                  busyMsg = "Extraindo PDF para /sdcard/Documents/MTech..."
+                  actionOut = run("python3 ${cli} pdf_extract_one ${sh(activePath)} ${int(detailIdx)}")
+                }
+              }
+            }
+
+            if lastExportPath != "" && contains(lastExportPath, ".pdf") {
+              Text {
+                fill: width
+                text: "↗ Abrir / Compartilhar PDF salvo"
+                style: small
+                align: center
+                color: green
+                padding: [10, 8]
+                background: background
+                border: 1
+                borderColor: green
+                radius: 8 * corners
+                onTap: {
+                  haptic("light")
+                  run("omalauncher share ${sh(lastExportPath)}")
+                }
+              }
+            }
+
+            if pdfInfo != null {
+              Column {
+                fill: width
+                gap: 6
+                padding: [6, 0, 0, 0]
+
+                Row {
+                  fill: width
+                  gap: 10
+                  Text { text: "Páginas: ${pdfInfo.pages ?? '?'}"; style: small; color: accent }
+                  Text { text: "Tamanho: ${pdfInfo.size_fmt ?? ''}"; style: small; color: muted }
+                }
+
+                if len(pdfInfo.kpis ?? []) > 0 {
+                  Text { text: "Dados extraídos do Demonstrativo:"; style: small; color: muted }
+                  Column {
+                    fill: width
+                    padding: [8, 10]
+                    background: background
+                    border: 1
+                    borderColor: border
+                    radius: 8 * corners
+                    gap: 4
+                    for kv in pdfInfo.kpis {
+                      Row {
+                        fill: width
+                        gap: 8
+                        Text { text: kv.k; style: small; color: muted; weight: 1; maxLines: 1 }
+                        Text { text: kv.v; style: small; color: foreground; maxLines: 1 }
+                      }
+                    }
+                  }
+                }
+
+                if (pdfInfo.preview ?? "") != "" {
+                  Text { text: "Prévia do texto:"; style: small; color: muted }
+                  Box {
+                    fill: width
+                    padding: [8, 10]
+                    background: background
+                    border: 1
+                    borderColor: border
+                    radius: 8 * corners
+                    Text { text: pdfInfo.preview; style: small; font: mono; color: muted; maxLines: 22 }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // Envelope da Interface MTech
+        SectionHeader { title: "ENVELOPE MTECH"; right: detailData.operation ?? "" }
+        Column {
+          fill: width
+          padding: [10, 12]
+          background: surface
+          border: 1
+          borderColor: border
+          radius: 10 * corners
+          gap: 5
+          Row {
+            fill: width; gap: 8
+            Text { text: "Rota"; style: small; color: muted; width: 78 }
+            Text { text: detailData.route ?? "—"; style: small; color: accent; weight: 1 }
+          }
+          if (detailData.schema ?? "") != "" {
+            Row {
+              fill: width; gap: 8
+              Text { text: "Schema"; style: small; color: muted; width: 78 }
+              Text { text: detailData.schema; style: small; color: foreground; weight: 1 }
+            }
+          }
+          Row {
+            fill: width; gap: 8
+            Text { text: "ID"; style: small; color: muted; width: 78 }
+            Text { text: detailData.id ?? "—"; style: small; font: mono; color: foreground; weight: 1 }
+          }
+          if (detailData.irn_clean ?? "") != "" {
+            Row {
+              fill: width; gap: 8
+              Text { text: "IRN"; style: small; color: muted; width: 78 }
+              Text { text: detailData.irn_clean; style: small; font: mono; color: foreground; weight: 1 }
+            }
+          }
+          if (detailData.identifier ?? "") != "" {
+            Row {
+              fill: width; gap: 8
+              Text { text: "Identifier"; style: small; color: muted; width: 78 }
+              Text { text: detailData.identifier; style: small; font: mono; color: foreground; weight: 1 }
+            }
+          }
+        }
+
+        // Campos do documento (Demais_Dados ou objeto plano)
+        if len(ddRows) > 0 {
+          SectionHeader { title: "CONTEÚDO DO DOCUMENTO"; right: "${len(ddRows)} campos" }
+          Column {
+            fill: width
+            padding: [10, 12]
+            background: surface
+            border: 1
+            borderColor: border
+            radius: 10 * corners
+            gap: 5
+            for kv in ddRows {
+              Row {
+                fill: width
+                gap: 8
+                Text { text: kv.k; style: small; color: muted; weight: 1; maxLines: 1 }
+                Text { text: kv.v; style: small; font: mono; color: foreground; maxLines: 2 }
+              }
+            }
+          }
+        }
+
+        Spacer { height: screenInset + 16 }
+      }
+
+    // =========================================================================
+    // VISÃO 2: IMPORTAR ARQUIVO JSON DO SISTEMA ARCH
+    // =========================================================================
+    } else if archMode {
+      Column {
+        weight: 1
+        fill: width
+        gap: 8
+
+        // Atalhos rápidos de pastas no Arch
+        Row {
+          fill: width
+          scroll: true
+          gap: 6
+          for qd in [
+            {label: "~", path: "~"},
+            {label: "~/JSON", path: "~/JSON"},
+            {label: "~/Downloads", path: "~/Downloads"},
+            {label: "/sdcard/Documents", path: "/sdcard/Documents"},
+            {label: "/sdcard/Download", path: "/sdcard/Download"}
+          ] {
+            Text {
+              text: qd.label
+              style: small
+              padding: [10, 6]
+              background: surface
+              border: 1
+              borderColor: border
+              radius: 8 * corners
+              color: accent
+              onTap: {
+                haptic("light")
+                archDir = qd.path
+              }
+            }
+          }
+        }
+
+        // Caminho atual + botão Voltar pasta
+        Row {
+          fill: width
+          align: center
+          padding: [8, 10]
+          background: surface
+          border: 1
+          borderColor: border
+          radius: 10 * corners
+          gap: 8
+          Text { text: archData.display ?? archDir; style: small; font: mono; color: foreground; weight: 1; maxLines: 1 }
+          if !(archData.isRoot ?? false) {
+            Text {
+              text: "↑ Subir"
+              style: small
+              color: accent
+              padding: [8, 4]
+              background: background
+              border: 1
+              borderColor: border
+              radius: 6 * corners
+              onTap: {
+                haptic("light")
+                archDir = archData.parent ?? "~"
+              }
+            }
+          }
+        }
+
+        Column {
+          scroll: true
+          weight: 1
+          fill: width
+          gap: 6
+
+          if len(archFiles) > 0 {
+            SectionHeader { title: "ARQUIVOS JSON"; right: "${len(archFiles)}" }
+            for af in archFiles {
+              Row {
+                fill: width
+                align: center
+                padding: [10, 12]
+                background: surface
+                border: 1
+                borderColor: border
+                radius: 10 * corners
+                gap: 8
+                onTap: {
+                  haptic("light")
+                  busyMsg = "Importando ${af.name}..."
+                  pickedOut = run("python3 ${cli} import_arch ${sh(af.path)}")
+                }
+                Text { text: af.name; style: label; color: foreground; weight: 1; maxLines: 1 }
+                Text { text: af.size_fmt; style: small; color: accent }
+              }
+            }
+          }
+
+          if len(archDirs) > 0 {
+            SectionHeader { title: "PASTAS"; right: "${len(archDirs)}" }
+            for ad in archDirs {
+              Row {
+                fill: width
+                align: center
+                padding: [9, 12]
+                background: surface
+                border: 1
+                borderColor: border
+                radius: 10 * corners
+                gap: 8
+                onTap: {
+                  haptic("light")
+                  archDir = ad.path
+                }
+                Text { text: "📁 ${ad.name}"; style: small; color: foreground; weight: 1; maxLines: 1 }
+                Text { text: "›"; style: small; color: muted }
+              }
+            }
+          }
+
+          if len(archFiles) == 0 && len(archDirs) == 0 {
+            Box {
+              fill: width
+              padding: [16, 12]
+              background: surface
+              border: 1
+              borderColor: border
+              radius: 10 * corners
+              Text { text: "Nenhum JSON ou subpasta visível neste diretório."; style: body; color: muted }
+            }
+          }
+
+          Spacer { height: screenInset + 16 }
+        }
+      }
+
+    // =========================================================================
+    // VISÃO PRINCIPAL (PAINEL / REGISTROS / ARQUIVOS / EXPORTAR)
+    // =========================================================================
+    } else {
+      // Barra de arquivo ativo + botões + Arch e + Android
+      Row {
+        fill: width
+        align: center
+        padding: [8, 10]
+        background: surface
+        border: 1
+        borderColor: border
+        radius: 10 * corners
+        gap: 6
+
+        Column {
+          weight: 1
+          gap: 1
+          Text {
+            text: ok ? (view.name ?? "Payload") : "Nenhum payload carregado"
+            style: label
+            color: foreground
+            maxLines: 1
+          }
+          Text {
+            text: ok ? "${view.size_fmt ?? ''} · ${s.total ?? 0} reg · ${s.routes_count ?? 0} rota(s)" : (view.err ?? "Importe um JSON")
+            style: small
+            color: ok ? muted : yellow
+            maxLines: 1
+          }
+        }
+
+        Text {
+          text: "+ Arch"
+          style: small
+          color: foreground
+          padding: [8, 6]
+          background: background
+          border: 1
+          borderColor: border
+          radius: 8 * corners
+          onTap: {
+            haptic("light")
+            archMode = true
+          }
+        }
+
+        Text {
+          text: "+ Android"
+          style: small
+          color: accent
+          padding: [8, 6]
+          background: background
+          border: 1
+          borderColor: accent
+          radius: 8 * corners
+          onTap: {
+            haptic("light")
+            busyMsg = "Abrindo seletor de arquivos do Android..."
+            pickedOut = run("mkdir -p ~/JSON && omalauncher pick ~/JSON 2>/dev/null || true")
+          }
+        }
+      }
+
+      // Abas principais
+      Row {
+        fill: width
+        gap: 6
+        for t in [
+          {id: "painel", label: "Painel"},
+          {id: "registros", label: "Registros"},
+          {id: "arquivos", label: "Arquivos"},
+          {id: "acoes", label: "Exportar"}
+        ] {
+          Text {
+            weight: 1
+            text: t.label
+            style: small
+            align: center
+            padding: [4, 8]
+            background: tab == t.id ? accent : surface
+            border: 1
+            borderColor: tab == t.id ? accent : border
+            radius: 8 * corners
+            color: tab == t.id ? background : foreground
+            maxLines: 1
+            onTap: {
+              haptic("light")
+              tab = t.id
+            }
+          }
+        }
+      }
+
+      // =======================================================================
+      // ABA 1: PAINEL DE ANÁLISE
+      // =======================================================================
+      if tab == "painel" {
+        Column {
+          scroll: true
+          weight: 1
+          fill: width
+          gap: 10
+
+          if !loaded {
+            Text { text: "Analisando payload MTech..."; style: body; color: muted; padding: [20, 4] }
+          } else if !ok {
+            Column {
+              fill: width
+              padding: [14, 14]
+              background: surface
+              border: 1
+              borderColor: red
+              radius: 12 * corners
+              gap: 6
+              Text { text: "Erro ao abrir payload"; style: label; color: red }
+              Text { text: view.err ?? "Falha desconhecida"; style: body; color: foreground }
+            }
+          } else {
+            // KPIs principais
+            Row {
+              fill: width
+              gap: 8
+              KpiCard {
+                label: "REGISTROS"
+                value: "${s.total ?? 0}"
+                sub: "${s.executed_true ?? 0} exec · ${s.executed_false ?? 0} pend"
+                tone: (s.executed_false ?? 0) > 0 ? yellow : green
+              }
+              Column {
+                weight: 1
+                padding: [10, 10]
+                background: surface
+                border: 1
+                borderColor: (s.alert_records ?? 0) > 0 ? yellow : border
+                radius: 10 * corners
+                gap: 2
+                onTap: {
+                  if (s.alert_records ?? 0) > 0 {
+                    haptic("light")
+                    flt = "ALERT"
+                    routeFlt = "ALL"
+                    dateFlt = "ALL"
+                    page = 1
+                    tab = "registros"
+                  }
+                }
+                Text { text: "ALERTAS"; style: small; color: muted; maxLines: 1 }
+                Text { text: "${s.alert_records ?? 0}"; style: title; color: (s.alert_records ?? 0) > 0 ? yellow : green; maxLines: 1 }
+                Text { text: (s.all_ok ?? false) ? "Tudo íntegro" : "Toque p/ filtrar"; style: small; color: muted; maxLines: 1 }
+              }
+            }
+
+            Row {
+              fill: width
+              gap: 8
+              if (s.pdf_count ?? 0) > 0 {
+                KpiCard {
+                  label: "PDFs EMBUTIDOS"
+                  value: "${s.pdf_count ?? 0}"
+                  sub: "${s.pdf_pct ?? 0}% · ${s.pdf_raw_fmt ?? ''}"
+                  tone: accent
+                }
+                KpiCard {
+                  label: "PRODUTORES / BP"
+                  value: "${s.unique_produtores ?? 0}"
+                  sub: "${s.unique_clientes ?? 0} códigos BP únicos"
+                  tone: foreground
+                }
+              } else {
+                KpiCard {
+                  label: "ROTAS / DUPLIC."
+                  value: "${s.routes_count ?? 0}"
+                  sub: "${s.redundant_docs ?? 0} payloads redund."
+                  tone: (s.redundant_docs ?? 0) > 0 ? yellow : accent
+                }
+                KpiCard {
+                  label: "ENTIDADES ÚNICAS"
+                  value: "${s.unique_entities ?? 0}"
+                  sub: "${s.trailing_ws_count ?? 0} c/ espaços CHAR"
+                  tone: foreground
+                }
+              }
+            }
+
+            // Auditoria de integridade + botão direto para enviar artefato .MD de Issue
+            SectionHeader { title: "VALIDAÇÃO E CONSISTÊNCIA"; right: (s.all_ok ?? false) ? "OK" : "ATENÇÃO" }
+            Column {
+              fill: width
+              padding: [10, 12]
+              background: surface
+              border: 1
+              borderColor: (s.all_ok ?? false) ? border : yellow
+              radius: 10 * corners
+              gap: 7
+              for c in checks {
+                Row {
+                  fill: width
+                  align: center
+                  gap: 8
+                  Text {
+                    text: c.ok ? "●" : "▲"
+                    style: small
+                    color: c.ok ? green : yellow
+                  }
+                  Column {
+                    weight: 1
+                    gap: 1
+                    Text { text: c.label; style: small; color: foreground }
+                    Text { text: c.detail; style: small; color: c.ok ? muted : yellow }
+                  }
+                }
+              }
+
+              Row {
+                fill: width
+                gap: 8
+                padding: [0, 4, 0, 0]
+                if (s.alert_records ?? 0) > 0 {
+                  Text {
+                    weight: 1
+                    text: "Ver alertas →"
+                    style: small
+                    align: center
+                    color: yellow
+                    padding: [8, 8]
+                    background: background
+                    border: 1
+                    borderColor: yellow
+                    radius: 8 * corners
+                    onTap: {
+                      haptic("light")
+                      flt = "ALERT"
+                      routeFlt = "ALL"
+                      dateFlt = "ALL"
+                      page = 1
+                      tab = "registros"
+                    }
+                  }
+                }
+                Text {
+                  weight: 1
+                  text: "↗ Enviar Issue (.MD)"
+                  style: small
+                  align: center
+                  color: background
+                  padding: [8, 8]
+                  background: accent
+                  radius: 8 * corners
+                  onTap: {
+                    haptic("light")
+                    shareAfterMd = true
+                    busyMsg = "Gerando artefato .MD da análise..."
+                    actionOut = run("python3 ${cli} export_issue_md ${sh(activePath)}")
+                  }
+                }
+              }
+            }
+
+            // Interfaces (Rotas) — clicável para filtrar!
+            SectionHeader { title: "INTERFACES / ROTAS (${len(routes)})"; right: "Toque p/ filtrar" }
+            Column {
+              fill: width
+              padding: [10, 12]
+              background: surface
+              border: 1
+              borderColor: border
+              radius: 10 * corners
+              gap: 8
+              for rt in routes {
+                Column {
+                  fill: width
+                  gap: 2
+                  onTap: {
+                    haptic("light")
+                    routeFlt = rt.label
+                    flt = "ALL"
+                    dateFlt = "ALL"
+                    page = 1
+                    tab = "registros"
+                  }
+                  Row {
+                    fill: width
+                    align: center
+                    gap: 6
+                    Text { text: rt.label; style: small; font: mono; color: accent; weight: 1; maxLines: 1 }
+                    Text { text: "${rt.count} (${rt.pct}%)"; style: small; color: foreground }
+                  }
+                  Row {
+                    fill: width
+                    gap: 8
+                    Text { text: "${rt.unique_entities} únicos · ${rt.pend} pend"; style: small; color: muted; weight: 1; maxLines: 1 }
+                    if rt.redundant > 0 {
+                      Text { text: "⚠ ${rt.redundant} dup"; style: small; color: yellow }
+                    }
+                    if rt.trailing_ws > 0 {
+                      Text { text: "${rt.trailing_ws} ws"; style: small; color: muted }
+                    }
+                  }
+                }
+              }
+              for sc in schemas {
+                Row {
+                  fill: width
+                  align: center
+                  gap: 8
+                  Text { text: "Schema: ${sc.label}"; style: small; color: muted; weight: 1; maxLines: 1 }
+                  Text { text: "${sc.count}"; style: small; color: muted }
+                }
+              }
+            }
+
+            // Distribuição por Data de Referência
+            if len(emissoes) > 0 {
+              SectionHeader { title: "REGISTROS POR DATA"; right: "Toque p/ filtrar" }
+              Column {
+                fill: width
+                padding: [10, 12]
+                background: surface
+                border: 1
+                borderColor: border
+                radius: 10 * corners
+                gap: 7
+                for em in emissoes {
+                  Column {
+                    fill: width
+                    gap: 3
+                    onTap: {
+                      haptic("light")
+                      dateFlt = em.date
+                      flt = "ALL"
+                      page = 1
+                      tab = "registros"
+                    }
+                    Row {
+                      fill: width
+                      Text { text: em.date; style: small; color: foreground; weight: 1 }
+                      Text { text: "${em.count} reg"; style: small; color: accent }
+                    }
+                    Progress { value: em.pct; fill: width; height: 6; color: accent }
+                  }
+                }
+              }
+            }
+
+            // Top Entidades / Produtores
+            if len(produtores) > 0 {
+              SectionHeader { title: (s.pdf_count ?? 0) > 0 ? "PRODUTORES COM MAIS EXTRATOS" : "ENTIDADES COM MAIS EVENTOS" }
+              Column {
+                fill: width
+                padding: [10, 12]
+                background: surface
+                border: 1
+                borderColor: border
+                radius: 10 * corners
+                gap: 5
+                for pr in produtores {
+                  Row {
+                    fill: width
+                    align: center
+                    gap: 8
+                    onTap: {
+                      haptic("light")
+                      searchQuery = pr.label
+                      flt = "ALL"
+                      routeFlt = "ALL"
+                      dateFlt = "ALL"
+                      page = 1
+                      tab = "registros"
+                    }
+                    Text { text: pr.label; style: small; color: foreground; weight: 1; maxLines: 1 }
+                    Text { text: "${pr.count}"; style: small; color: accent }
+                  }
+                }
+              }
+            }
+          }
+
+          Spacer { height: screenInset + 16 }
+        }
+      }
+
+      // =======================================================================
+      // ABA 2: REGISTROS (BUSCA, FILTROS POR ROTA/STATUS E DRILL-DOWN)
+      // =======================================================================
+      if tab == "registros" {
+        Column {
+          weight: 1
+          fill: width
+          gap: 8
+
+          // Busca
+          Row {
+            fill: width
+            gap: 6
+            align: center
+            Input {
+              weight: 1
+              text: searchQuery
+              placeholder: "Buscar complexEntityNo, produtor, BP, rota, NF..."
+              onSubmit: {
+                searchQuery = value
+                page = 1
+              }
+            }
+            if searchQuery != "" || flt != "ALL" || routeFlt != "ALL" || dateFlt != "ALL" {
+              Text {
+                text: "Limpar"
+                style: small
+                color: muted
+                padding: [10, 8]
+                background: surface
+                border: 1
+                borderColor: border
+                radius: 8 * corners
+                onTap: {
+                  haptic("light")
+                  searchQuery = ""
+                  flt = "ALL"
+                  routeFlt = "ALL"
+                  dateFlt = "ALL"
+                  page = 1
+                }
+              }
+            }
+          }
+
+          // Chips de status
+          Row {
+            fill: width
+            scroll: true
+            gap: 6
+            for f in [
+              {id: "ALL", label: "Todos"},
+              {id: "ALERT", label: "Alertas (${s.alert_records ?? 0})"},
+              {id: "EXEC", label: "Exec"},
+              {id: "PEND", label: "Pend"},
+              {id: "PDF", label: "Com PDF"}
+            ] {
+              Text {
+                text: f.label
+                style: small
+                padding: [10, 6]
+                background: flt == f.id ? accent : surface
+                border: 1
+                borderColor: flt == f.id ? accent : border
+                radius: 8 * corners
+                color: flt == f.id ? background : foreground
+                maxLines: 1
+                onTap: {
+                  haptic("light")
+                  flt = f.id
+                  page = 1
+                }
+              }
+            }
+          }
+
+          // Chips de filtros ativos (rota / data) + contagem
+          Row {
+            fill: width
+            align: center
+            gap: 8
+            Text {
+              text: "Mostrando ${pag.start ?? 0}-${pag.end ?? 0} de ${pag.total ?? 0}"
+              style: small
+              color: muted
+              weight: 1
+            }
+            if routeFlt != "ALL" {
+              Text {
+                text: "${routeFlt} ✕"
+                style: small
+                color: accent
+                onTap: {
+                  routeFlt = "ALL"
+                  page = 1
+                }
+              }
+            }
+            if dateFlt != "ALL" {
+              Text {
+                text: "${dateFlt} ✕"
+                style: small
+                color: accent
+                onTap: {
+                  dateFlt = "ALL"
+                  page = 1
+                }
+              }
+            }
+          }
+
+          // Lista paginada
+          Column {
+            scroll: true
+            weight: 1
+            fill: width
+            gap: 6
+
+            if len(recs) == 0 {
+              Box {
+                fill: width
+                padding: [20, 12]
+                background: surface
+                border: 1
+                borderColor: border
+                radius: 10 * corners
+                align: center
+                Text { text: "Nenhum registro corresponde aos filtros."; style: body; color: muted }
+              }
+            } else {
+              for r in recs {
+                Column {
+                  fill: width
+                  padding: [10, 12]
+                  background: surface
+                  border: 1
+                  borderColor: r.has_alert ? yellow : border
+                  radius: 10 * corners
+                  gap: 4
+                  onTap: {
+                    haptic("light")
+                    pdfInfo = null
+                    pdfBusy = false
+                    detailIdx = r.idx
+                  }
+
+                  Row {
+                    fill: width
+                    align: center
+                    gap: 6
+                    Text {
+                      text: r.title_text
+                      style: label
+                      color: foreground
+                      weight: 1
+                      maxLines: 1
+                    }
+                    if r.has_alert {
+                      Text { text: "⚠ ${r.alerts_count}"; style: small; color: yellow }
+                    }
+                    Text {
+                      text: r.executed ? "OK" : "PEND"
+                      style: small
+                      color: r.executed ? green : red
+                    }
+                  }
+
+                  if r.sub_text != "" {
+                    Text { text: r.sub_text; style: small; color: muted; maxLines: 1 }
+                  }
+
+                  Row {
+                    fill: width
+                    gap: 8
+                    Text { text: r.route; style: small; font: mono; color: accent; weight: 1; maxLines: 1 }
+                    if r.has_pdf {
+                      Text { text: "PDF ${r.pdf_raw_fmt}"; style: small; color: r.pdf_valid ? green : red }
+                    } else {
+                      Text { text: r.data_emissao; style: small; color: muted }
+                    }
+                  }
+                }
+              }
+
+              // Paginação
+              if (pag.pages ?? 1) > 1 {
+                Row {
+                  fill: width
+                  gap: 8
+                  padding: [6, 0]
+                  align: center
+                  Text {
+                    weight: 1
+                    text: "← Anterior"
+                    style: small
+                    align: center
+                    color: page > 1 ? foreground : muted
+                    padding: [10, 8]
+                    background: surface
+                    border: 1
+                    borderColor: border
+                    radius: 8 * corners
+                    onTap: {
+                      if page > 1 {
+                        haptic("light")
+                        page = page - 1
+                      }
+                    }
+                  }
+                  Text { text: "${pag.page ?? 1}/${pag.pages ?? 1}"; style: small; color: muted }
+                  Text {
+                    weight: 1
+                    text: "Próxima →"
+                    style: small
+                    align: center
+                    color: page < (pag.pages ?? 1) ? foreground : muted
+                    padding: [10, 8]
+                    background: surface
+                    border: 1
+                    borderColor: border
+                    radius: 8 * corners
+                    onTap: {
+                      if page < (pag.pages ?? 1) {
+                        haptic("light")
+                        page = page + 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+
+            Spacer { height: screenInset + 16 }
+          }
+        }
+      }
+
+      // =======================================================================
+      // ABA 3: ARQUIVOS JSON DISPONÍVEIS
+      // =======================================================================
+      if tab == "arquivos" {
+        Column {
+          scroll: true
+          weight: 1
+          fill: width
+          gap: 8
+
+          SectionHeader { title: "JSONs EM ~/JSON E ~/Downloads"; right: "${len(files)} encontrados" }
+
+          if len(files) == 0 {
+            Box {
+              fill: width
+              padding: [16, 12]
+              background: surface
+              border: 1
+              borderColor: border
+              radius: 10 * corners
+              Text { text: "Nenhum arquivo .json encontrado. Use '+ Arch' ou '+ Android' acima para importar."; style: body; color: muted }
+            }
+          } else {
+            for fi in files {
+              Column {
+                fill: width
+                padding: [10, 12]
+                background: surface
+                border: 1
+                borderColor: fi.path == activePath ? accent : border
+                radius: 10 * corners
+                gap: 3
+                onTap: {
+                  haptic("light")
+                  filePath = fi.path
+                  flt = "ALL"
+                  routeFlt = "ALL"
+                  dateFlt = "ALL"
+                  searchQuery = ""
+                  page = 1
+                  tab = "painel"
+                }
+                Row {
+                  fill: width
+                  align: center
+                  gap: 8
+                  Text { text: fi.name; style: label; color: fi.path == activePath ? accent : foreground; weight: 1; maxLines: 1 }
+                  Text { text: fi.size_fmt; style: small; color: muted }
+                }
+                Row {
+                  fill: width
+                  gap: 8
+                  Text { text: "${fi.origin} · ${fi.mtime_fmt}"; style: small; color: muted; weight: 1 }
+                  if fi.is_mtech && !fi.is_clean {
+                    Text { text: "MTECH"; style: small; color: green }
+                  } else if fi.is_clean {
+                    Text { text: "LIMPO"; style: small; color: accent }
+                  }
+                }
+              }
+            }
+          }
+
+          Spacer { height: screenInset + 16 }
+        }
+      }
+
+      // =======================================================================
+      // ABA 4: EXPORTAÇÃO, ARTEFATOS .MD E AÇÕES EM LOTE
+      // =======================================================================
+      if tab == "acoes" {
+        Column {
+          scroll: true
+          weight: 1
+          fill: width
+          gap: 10
+
+          SectionHeader { title: "ARTEFATOS E EXPORTAÇÃO" }
+
+          // Pacote .ZIP (CSVs por rota + Relatório Executivo de Saúde dos Dados)
+          Column {
+            fill: width
+            padding: [12, 12]
+            background: surface
+            border: 1
+            borderColor: green
+            radius: 12 * corners
+            gap: 4
+            onTap: {
+              if activePath != "" {
+                haptic("light")
+                shareAfterMd = true
+                busyMsg = "Gerando pacote .ZIP (CSVs por rota + Relatório Executivo)..."
+                actionOut = run("python3 ${cli} export_audit_zip ${sh(activePath)}")
+              }
+            }
+            Text { text: "↗ Gerar Pacote .ZIP (CSVs por Rota + Executivo)"; style: label; color: green }
+            Text { text: "Gera CSV individual por rota, resumo geral, anomalias e Relatório Executivo de Saúde dos Dados (PDF + HTML + MD) em um único .zip."; style: small; color: muted }
+          }
+
+          // Enviar Artefato .MD para Issues
+          Column {
+            fill: width
+            padding: [12, 12]
+            background: surface
+            border: 1
+            borderColor: accent
+            radius: 12 * corners
+            gap: 4
+            onTap: {
+              if activePath != "" {
+                haptic("light")
+                shareAfterMd = true
+                busyMsg = "Gerando artefato .MD para issue..."
+                actionOut = run("python3 ${cli} export_issue_md ${sh(activePath)}")
+              }
+            }
+            Text { text: "↗ Gerar e Enviar Artefato .MD (Issue)"; style: label; color: accent }
+            Text { text: "Cria relatório Markdown completo com tabela de rotas, anomalias, amostras e checklist de correção, e abre o compartilhamento do Android."; style: small; color: muted }
+          }
+
+          // Exportar CSV resumo
+          Column {
+            fill: width
+            padding: [12, 12]
+            background: surface
+            border: 1
+            borderColor: border
+            radius: 12 * corners
+            gap: 4
+            onTap: {
+              if activePath != "" {
+                haptic("light")
+                shareAfterMd = false
+                busyMsg = "Exportando tabela CSV de auditoria..."
+                actionOut = run("python3 ${cli} export_csv ${sh(activePath)}")
+              }
+            }
+            Text { text: "Exportar Planilha CSV de Auditoria"; style: label; color: foreground }
+            Text { text: "Gera CSV (separado por ;) com todos os registros, rota, entidade, data referência, resumo e alertas detectados."; style: small; color: muted }
+          }
+
+          // Gerar JSON limpo
+          Column {
+            fill: width
+            padding: [12, 12]
+            background: surface
+            border: 1
+            borderColor: border
+            radius: 12 * corners
+            gap: 4
+            onTap: {
+              if activePath != "" {
+                haptic("light")
+                shareAfterMd = false
+                busyMsg = "Gerando versão JSON limpa (sem Base64)..."
+                actionOut = run("python3 ${cli} export_clean ${sh(activePath)}")
+              }
+            }
+            Text { text: "Gerar JSON Limpo (sem PDF64)"; style: label; color: foreground }
+            Text { text: "Remove o Base64 dos PDFs e expande document/Demais_Dados em objetos reais. Salva direto no Arch em ~/JSON."; style: small; color: muted }
+          }
+
+          // Extrair todos os PDFs em lote (somente quando há PDFs)
+          if (s.pdf_count ?? 0) > 0 {
+            Column {
+              fill: width
+              padding: [12, 12]
+              background: surface
+              border: 1
+              borderColor: border
+              radius: 12 * corners
+              gap: 4
+              onTap: {
+                if activePath != "" {
+                  haptic("light")
+                  shareAfterMd = false
+                  busyMsg = "Decodificando todos os PDFs em lote..."
+                  actionOut = run("python3 ${cli} extract_all_pdfs ${sh(activePath)}")
+                }
+              }
+              Text { text: "Extrair Todos os PDFs em Lote (${s.pdf_count ?? 0})"; style: label; color: foreground }
+              Text { text: "Decodifica todos os PDF64 do payload em arquivos .pdf individuais na pasta /sdcard/Documents/MTech."; style: small; color: muted }
+            }
+          }
+
+          // Empacotar e compartilhar código fonte do app (.ZIP)
+          Column {
+            fill: width
+            padding: [12, 12]
+            background: surface
+            border: 1
+            borderColor: accent
+            radius: 12 * corners
+            gap: 4
+            onTap: {
+              haptic("light")
+              shareAfterMd = true
+              busyMsg = "Empacotando código fonte (.ZIP)..."
+              actionOut = run("python3 ${cli} export_source_zip")
+            }
+            Text { text: "↗ Compartilhar Código Fonte (.ZIP)"; style: label; color: accent }
+            Text { text: "Empacota mtech-payload.owl, cli.py, report_zip.py e README.md em um .zip limpo (sem cache) e abre o compartilhamento do Android."; style: small; color: muted }
+          }
+
+          if lastExportPath != "" {
+            Column {
+              fill: width
+              padding: [12, 12]
+              background: surface
+              border: 1
+              borderColor: green
+              radius: 12 * corners
+              gap: 6
+              Text { text: "Último artefato gerado"; style: label; color: green }
+              Text { text: lastExportPath; style: small; font: mono; color: muted; maxLines: 2 }
+              if contains(lastExportPath, ".zip") || contains(lastExportPath, ".md") || contains(lastExportPath, ".json") || contains(lastExportPath, ".csv") || contains(lastExportPath, ".pdf") {
+                Text {
+                  fill: width
+                  text: "↗ Compartilhar arquivo"
+                  style: label
+                  align: center
+                  color: background
+                  padding: [10, 8]
+                  background: green
+                  radius: 8 * corners
+                  onTap: {
+                    haptic("light")
+                    run("omalauncher share ${sh(lastExportPath)}")
+                  }
+                }
+              }
+            }
+          }
+
+          Spacer { height: screenInset + 16 }
+        }
+      }
+    }
+  }
+}
