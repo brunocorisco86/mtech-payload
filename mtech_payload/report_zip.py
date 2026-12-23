@@ -13,7 +13,20 @@ import zipfile
 from collections import Counter, defaultdict
 from datetime import datetime
 
-EXPORT_DIR = "/sdcard/Documents/MTech"
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_DIR = os.path.dirname(APP_DIR)
+
+
+def _default_export_dir():
+    env_dir = os.environ.get("MTECH_EXPORT_DIR", "").strip()
+    if env_dir:
+        return env_dir
+    if os.path.isdir("/sdcard") and os.access("/sdcard", os.W_OK):
+        return "/sdcard/Documents/MTech"
+    return os.path.join(REPO_DIR, "data", "exports")
+
+
+EXPORT_DIR = _default_export_dir()
 
 
 def _human_bytes(n):
@@ -209,8 +222,8 @@ def _build_svg_bar_chart(routes):
         label = html.escape(r["label"])
         elems.append(
             f'<text x="{bar_x - 8}" y="{y + 14}" text-anchor="end" font-size="10" fill="#1E293B" font-family="monospace">{label}</text>'
-            f'<rect x="{bar_x}" y="{y + 3}" width="{w_total}" height="15" rx="3" fill="#0F766E"/>'
-            + (f'<rect x="{bar_x + w_total - w_dup}" y="{y + 3}" width="{w_dup}" height="15" rx="2" fill="#D97706"/>' if w_dup >= 2 else "")
+            f'<rect x="{bar_x}" y="{y + 3}" width="{w_total}" height="15" rx="3" fill="#0B3B8C"/>'
+            + (f'<rect x="{bar_x + w_total - w_dup}" y="{y + 3}" width="{w_dup}" height="15" rx="2" fill="#B8860B"/>' if w_dup >= 2 else "")
             + f'<text x="{bar_x + w_total + 6}" y="{y + 14}" font-size="9.5" fill="#334155">{r["count"]} ({r["pct"]}%)</text>'
         )
     return (
@@ -281,7 +294,8 @@ def _build_executive_html(idx_data, score, findings, route_files_info):
     margin: 0;
   }}
   .header {{
-    background: linear-gradient(135deg, #0F292E 0%, #134E4A 100%);
+    background: linear-gradient(135deg, #082A66 0%, #0B3B8C 58%, #009FE3 100%);
+    border-bottom: 4px solid #B8860B;
     color: #FFFFFF;
     padding: 16px 20px;
     border-radius: 10px;
@@ -291,7 +305,7 @@ def _build_executive_html(idx_data, score, findings, route_files_info):
     align-items: center;
   }}
   .header h1 {{ margin: 0 0 4px 0; font-size: 16pt; letter-spacing: -0.2px; }}
-  .header .sub {{ font-size: 8.8pt; color: #CCFBF1; }}
+  .header .sub {{ font-size: 8.8pt; color: #E0F4FD; }}
   .score-box {{
     text-align: center;
     background: rgba(255,255,255,0.12);
@@ -321,8 +335,8 @@ def _build_executive_html(idx_data, score, findings, route_files_info):
   .kpi .d {{ font-size: 7.8pt; color: #475569; }}
   h2 {{
     font-size: 10.5pt;
-    color: #0F292E;
-    border-bottom: 2px solid #0F766E;
+    color: #0B3B8C;
+    border-bottom: 2px solid #009FE3;
     padding-bottom: 3px;
     margin: 14px 0 8px 0;
     text-transform: uppercase;
@@ -425,8 +439,8 @@ def _build_executive_html(idx_data, score, findings, route_files_info):
   <div class="chart-card">
     {chart_svg}
     <div class="legend">
-      <span class="dot" style="background:#0F766E;"></span>Volume total da rota &nbsp;&nbsp;
-      <span class="dot" style="background:#D97706;"></span>Parcela duplicada (redundante)
+      <span class="dot" style="background:#0B3B8C;"></span>Volume total da rota &nbsp;&nbsp;
+      <span class="dot" style="background:#B8860B;"></span>Parcela duplicada (redundante)
     </div>
   </div>
   <table>

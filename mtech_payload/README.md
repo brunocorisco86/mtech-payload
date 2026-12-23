@@ -18,9 +18,12 @@ Inspetor detalhado de payloads JSON das interfaces MTech para AgroCenter, constr
 ## Estrutura
 
 ```text
-mtech-payload.owl          # Interface OWL do app (Omalauncher)
 mtech_payload/
-  cli.py                   # CLI backend em Python
+  cli.py                   # CLI backend (Omalauncher OWL + desktop)
+  db.py                    # SQLite (MER/DER), normalização, idempotência SHA-1 e Dossiê 360°
+  data_catalog.py          # Biblioteca de Dados (rota/campo) + exportação MD/PDF
+  dossier_pdf.py           # PDF executivo do Dossiê do Lote com gráficos SVG
+  der_export.py            # Gerador do diagrama DER em SVG e PDF A4 paisagem (1 página)
   report_zip.py            # Gerador de pacotes ZIP e relatório executivo
   README.md                # Este arquivo
 ```

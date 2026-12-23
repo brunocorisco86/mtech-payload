@@ -1,0 +1,292 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" width="100%" style="background:#F4F7FB;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+  <defs>
+    <marker id="arrow-fk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0B3B8C"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#082A66" flood-opacity="0.09"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1280" height="4" fill="#B8860B"/>
+  <text x="640" y="31" text-anchor="middle" font-size="18" font-weight="800" fill="#082A66">DER · Junção Real por [aviario]-[lote] (sem [nucleo]) · C.Vale</text>
+  <text x="640" y="49" text-anchor="middle" font-size="10.5" fill="#52647D">0 conflitos de núcleo em 10.692 eventos · % nas setas = sobreposição real com /batch (2.175 lotes*) · Gerado em 22/12/2026 22:16</text>
+
+  <path d="M 475 347 L 404 347 L 404 150 L 333 150" fill="none" stroke="#009FE3" stroke-width="2.1" marker-end="url(#arrow-fk)"/><rect x="372" y="130" width="64" height="15" rx="4" fill="#FFFFFF" stroke="#009FE3" stroke-width="1.1"/><text x="404" y="140" text-anchor="middle" font-size="8.2" font-weight="700" fill="#082A66">1:N · 80%</text>
+<path d="M 475 347 L 404 347 L 404 384 L 333 384" fill="none" stroke="#059669" stroke-width="2.1" marker-end="url(#arrow-fk)"/><rect x="369" y="364" width="70" height="15" rx="4" fill="#FFFFFF" stroke="#059669" stroke-width="1.1"/><text x="404" y="374" text-anchor="middle" font-size="8.2" font-weight="700" fill="#082A66">1:N · 100%</text>
+<path d="M 475 347 L 404 347 L 404 639 L 333 639" fill="none" stroke="#059669" stroke-width="2.1" marker-end="url(#arrow-fk)"/><rect x="372" y="619" width="64" height="15" rx="4" fill="#FFFFFF" stroke="#059669" stroke-width="1.1"/><text x="404" y="629" text-anchor="middle" font-size="8.2" font-weight="700" fill="#082A66">1:N · 95%</text>
+<path d="M 805 347 L 876 347 L 876 167 L 947 167" fill="none" stroke="#059669" stroke-width="2.1" marker-end="url(#arrow-fk)"/><rect x="844" y="147" width="64" height="15" rx="4" fill="#FFFFFF" stroke="#059669" stroke-width="1.1"/><text x="876" y="158" text-anchor="middle" font-size="8.2" font-weight="700" fill="#082A66">1:N · 97%</text>
+<path d="M 805 347 L 876 347 L 876 409 L 947 409" fill="none" stroke="#B8860B" stroke-width="2.1" marker-end="url(#arrow-fk)"/><rect x="844" y="389" width="64" height="15" rx="4" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.1"/><text x="876" y="399" text-anchor="middle" font-size="8.2" font-weight="700" fill="#082A66">1:N · 20%</text>
+<path d="M 805 347 L 876 347 L 876 649 L 947 649" fill="none" stroke="#B8860B" stroke-width="2.1" marker-end="url(#arrow-fk)"/><rect x="847" y="629" width="58" height="15" rx="4" fill="#FFFFFF" stroke="#B8860B" stroke-width="1.1"/><text x="876" y="639" text-anchor="middle" font-size="8.2" font-weight="700" fill="#082A66">1:N · 7%</text>
+<path d="M 640 466 L 640 545" fill="none" stroke="#52647D" stroke-width="2.1" marker-end="url(#arrow-fk)"/><rect x="638" y="498" width="99" height="15" rx="4" fill="#FFFFFF" stroke="#52647D" stroke-width="1.1"/><text x="688" y="509" text-anchor="middle" font-size="8.2" font-weight="700" fill="#082A66">1:N · auditoria</text>
+  <g filter="url(#shadow)">
+<rect x="475" y="250" width="330" height="216" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M 475 258 Q 475 250 483 250 L 797 250 Q 805 250 805 258 L 805 290 L 475 290 Z" fill="#082A66"/>
+<text x="485" y="268" font-size="11.5" font-weight="800" fill="#FFFFFF" font-family="ui-monospace, Menlo, monospace">batches</text>
+<text x="485" y="283" font-size="8.6" fill="#E0F4FD">/batch · Chave real: [aviario]-[lote]</text>
+<rect x="725" y="259" width="72" height="17" rx="8" fill="rgba(255,255,255,0.2)"/>
+<text x="761" y="271" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF">2.175 lotes*</text>
+<rect x="483" y="297" width="25" height="13" rx="3" fill="#B8860B"/>
+<text x="495.5" y="307" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">PK</text>
+<text x="514" y="307" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">base_key</text>
+<text x="796" y="307" text-anchor="end" font-size="8.6" fill="#52647D">TEXT [aviario]-[lote]</text>
+<text x="514" y="325" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">estrutura (aviario)</text>
+<text x="796" y="325" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (ex.: 1002)</text>
+<text x="514" y="343" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">lote (sequencial)</text>
+<text x="796" y="343" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (ex.: 61)</text>
+<text x="514" y="361" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">nucleo (opcional)</text>
+<text x="796" y="361" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (ex.: N227)</text>
+<text x="514" y="379" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">complex_entity_no</text>
+<text x="796" y="379" text-anchor="end" font-size="8.6" fill="#52647D">TEXT TRIM()</text>
+<text x="514" y="397" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">raw_complex_entity_no</text>
+<text x="796" y="397" text-anchor="end" font-size="8.6" fill="#52647D">TEXT original</text>
+<text x="514" y="415" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">is_spot_ext</text>
+<text x="796" y="415" text-anchor="end" font-size="8.6" fill="#52647D">INT (EXT=1)</text>
+<text x="514" y="433" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">in_batch_route</text>
+<text x="796" y="433" text-anchor="end" font-size="8.6" fill="#52647D">INT (0/1)</text>
+<text x="514" y="451" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">first_seen / last_seen</text>
+<text x="796" y="451" text-anchor="end" font-size="8.6" fill="#52647D">TEXT ISO</text>
+</g><g filter="url(#shadow)">
+<rect x="28" y="72" width="305" height="162" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M 28 80 Q 28 72 36 72 L 325 72 Q 333 72 333 80 L 333 112 L 28 112 Z" fill="#0B3B8C"/>
+<text x="38" y="90" font-size="11.5" font-weight="800" fill="#FFFFFF" font-family="ui-monospace, Menlo, monospace">forecast_accommodations</text>
+<text x="38" y="105" font-size="8.6" fill="#E0F4FD">/forecastaccommodation</text>
+<rect x="253" y="81" width="72" height="17" rx="8" fill="rgba(255,255,255,0.2)"/>
+<text x="289" y="93" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF">2.158 reg.</text>
+<rect x="36" y="119" width="25" height="13" rx="3" fill="#64748B"/>
+<text x="48.5" y="129" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">SK</text>
+<text x="67" y="129" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">row_id</text>
+<text x="324" y="129" text-anchor="end" font-size="8.6" fill="#52647D">INT local</text>
+<rect x="36" y="137" width="25" height="13" rx="3" fill="#009FE3"/>
+<text x="48.5" y="147" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">FK</text>
+<text x="67" y="147" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">base_key</text>
+<text x="324" y="147" text-anchor="end" font-size="8.6" fill="#52647D">[aviario]-[lote]</text>
+<rect x="36" y="155" width="25" height="13" rx="3" fill="#059669"/>
+<text x="48.5" y="165" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">CN</text>
+<text x="67" y="165" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">date_moved_in</text>
+<text x="324" y="165" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (0 colisoes)</text>
+<text x="67" y="183" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">time_moved_in</text>
+<text x="324" y="183" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (HH:MM)</text>
+<text x="67" y="201" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">head_placed</text>
+<text x="324" y="201" text-anchor="end" font-size="8.6" fill="#52647D">REAL</text>
+<rect x="36" y="209" width="25" height="13" rx="3" fill="#009FE3"/>
+<text x="48.5" y="219" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">FK</text>
+<text x="67" y="219" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">event_id</text>
+<text x="324" y="219" text-anchor="end" font-size="8.6" fill="#52647D">TEXT -&gt; queue id</text>
+</g><g filter="url(#shadow)">
+<rect x="28" y="280" width="305" height="216" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M 28 288 Q 28 280 36 280 L 325 280 Q 333 280 333 288 L 333 320 L 28 320 Z" fill="#0B3B8C"/>
+<text x="38" y="298" font-size="11.5" font-weight="800" fill="#FFFFFF" font-family="ui-monospace, Menlo, monospace">accommodation_data</text>
+<text x="38" y="313" font-size="8.6" fill="#E0F4FD">/accommodationdata · idempotente</text>
+<rect x="253" y="289" width="72" height="17" rx="8" fill="rgba(255,255,255,0.2)"/>
+<text x="289" y="301" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF">213 reg.</text>
+<rect x="36" y="327" width="25" height="13" rx="3" fill="#64748B"/>
+<text x="48.5" y="337" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">SK</text>
+<text x="67" y="337" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">row_id</text>
+<text x="324" y="337" text-anchor="end" font-size="8.6" fill="#52647D">INT local</text>
+<rect x="36" y="345" width="25" height="13" rx="3" fill="#009FE3"/>
+<text x="48.5" y="355" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">FK</text>
+<text x="67" y="355" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">base_key</text>
+<text x="324" y="355" text-anchor="end" font-size="8.6" fill="#52647D">[aviario]-[lote]</text>
+<rect x="36" y="363" width="25" height="13" rx="3" fill="#0B3B8C"/>
+<text x="48.5" y="373" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">UQ</text>
+<text x="67" y="373" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">idempotency_key</text>
+<text x="324" y="373" text-anchor="end" font-size="8.6" fill="#52647D">SHA-1 (213/454)</text>
+<text x="67" y="391" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">trans_date</text>
+<text x="324" y="391" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (130 col.)</text>
+<text x="67" y="409" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">hatchery / breed_name</text>
+<text x="324" y="409" text-anchor="end" font-size="8.6" fill="#52647D">TEXT</text>
+<text x="67" y="427" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">age / chick_weight</text>
+<text x="324" y="427" text-anchor="end" font-size="8.6" fill="#52647D">REAL</text>
+<text x="67" y="445" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">head_placed / mortality</text>
+<text x="324" y="445" text-anchor="end" font-size="8.6" fill="#52647D">INT</text>
+<text x="67" y="463" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">vaccination</text>
+<text x="324" y="463" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (0% preenc.)</text>
+<rect x="36" y="471" width="25" height="13" rx="3" fill="#009FE3"/>
+<text x="48.5" y="481" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">FK</text>
+<text x="67" y="481" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">event_id</text>
+<text x="324" y="481" text-anchor="end" font-size="8.6" fill="#52647D">TEXT -&gt; queue id</text>
+</g><g filter="url(#shadow)">
+<rect x="28" y="535" width="305" height="216" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M 28 543 Q 28 535 36 535 L 325 535 Q 333 535 333 543 L 333 575 L 28 575 Z" fill="#0B3B8C"/>
+<text x="38" y="553" font-size="11.5" font-weight="800" fill="#FFFFFF" font-family="ui-monospace, Menlo, monospace">food_deliveries</text>
+<text x="38" y="568" font-size="8.6" fill="#E0F4FD">/fooddelivery · idempotente</text>
+<rect x="253" y="544" width="72" height="17" rx="8" fill="rgba(255,255,255,0.2)"/>
+<text x="289" y="556" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF">335 reg.</text>
+<rect x="36" y="582" width="25" height="13" rx="3" fill="#64748B"/>
+<text x="48.5" y="592" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">SK</text>
+<text x="67" y="592" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">row_id</text>
+<text x="324" y="592" text-anchor="end" font-size="8.6" fill="#52647D">INT local</text>
+<rect x="36" y="600" width="25" height="13" rx="3" fill="#009FE3"/>
+<text x="48.5" y="610" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">FK</text>
+<text x="67" y="610" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">base_key</text>
+<text x="324" y="610" text-anchor="end" font-size="8.6" fill="#52647D">[aviario]-[lote]</text>
+<rect x="36" y="618" width="25" height="13" rx="3" fill="#0B3B8C"/>
+<text x="48.5" y="628" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">UQ</text>
+<text x="67" y="628" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">idempotency_key</text>
+<text x="324" y="628" text-anchor="end" font-size="8.6" fill="#52647D">SHA-1 (335/615)</text>
+<text x="67" y="646" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">delivery_date</text>
+<text x="324" y="646" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (1899-&gt;NULL)</text>
+<text x="67" y="664" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">feed_type_no / name</text>
+<text x="324" y="664" text-anchor="end" font-size="8.6" fill="#52647D">TEXT</text>
+<text x="67" y="682" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">delivered_weight</text>
+<text x="324" y="682" text-anchor="end" font-size="8.6" fill="#52647D">REAL (kg)</text>
+<text x="67" y="700" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">vehicle_no</text>
+<text x="324" y="700" text-anchor="end" font-size="8.6" fill="#52647D">TEXT</text>
+<text x="67" y="718" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">extra_irn / creation_date</text>
+<text x="324" y="718" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (drift x2)</text>
+<rect x="36" y="726" width="25" height="13" rx="3" fill="#009FE3"/>
+<text x="48.5" y="736" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">FK</text>
+<text x="67" y="736" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">event_id</text>
+<text x="324" y="736" text-anchor="end" font-size="8.6" fill="#52647D">TEXT -&gt; queue id</text>
+</g><g filter="url(#shadow)">
+<rect x="947" y="72" width="305" height="198" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M 947 80 Q 947 72 955 72 L 1244 72 Q 1252 72 1252 80 L 1252 112 L 947 112 Z" fill="#0B3B8C"/>
+<text x="957" y="90" font-size="11.5" font-weight="800" fill="#FFFFFF" font-family="ui-monospace, Menlo, monospace">vaccination_medications</text>
+<text x="957" y="105" font-size="8.6" fill="#E0F4FD">/vaccinationmedication</text>
+<rect x="1172" y="81" width="72" height="17" rx="8" fill="rgba(255,255,255,0.2)"/>
+<text x="1208" y="93" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF">138 reg.</text>
+<rect x="955" y="119" width="25" height="13" rx="3" fill="#64748B"/>
+<text x="967.5" y="129" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">SK</text>
+<text x="986" y="129" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">row_id</text>
+<text x="1243" y="129" text-anchor="end" font-size="8.6" fill="#52647D">INT local</text>
+<rect x="955" y="137" width="25" height="13" rx="3" fill="#009FE3"/>
+<text x="967.5" y="147" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">FK</text>
+<text x="986" y="147" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">base_key</text>
+<text x="1243" y="147" text-anchor="end" font-size="8.6" fill="#52647D">[aviario]-[lote]</text>
+<text x="986" y="165" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">product_type / sku</text>
+<text x="1243" y="165" text-anchor="end" font-size="8.6" fill="#52647D">TEXT</text>
+<text x="986" y="183" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">lot_no</text>
+<text x="1243" y="183" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (2.2% preenc.)</text>
+<text x="986" y="201" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">quantity / withdrawal</text>
+<text x="1243" y="201" text-anchor="end" font-size="8.6" fill="#52647D">INT / TEXT</text>
+<text x="986" y="219" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">treatment_date_range</text>
+<text x="1243" y="219" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (1899-&gt;NULL)</text>
+<text x="986" y="237" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">is_sentinel_1899</text>
+<text x="1243" y="237" text-anchor="end" font-size="8.6" fill="#52647D">INT (135/138)</text>
+<rect x="955" y="245" width="25" height="13" rx="3" fill="#009FE3"/>
+<text x="967.5" y="255" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">FK</text>
+<text x="986" y="255" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">event_id</text>
+<text x="1243" y="255" text-anchor="end" font-size="8.6" fill="#52647D">TEXT -&gt; queue id</text>
+</g><g filter="url(#shadow)">
+<rect x="947" y="305" width="305" height="216" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M 947 313 Q 947 305 955 305 L 1244 305 Q 1252 305 1252 313 L 1252 345 L 947 345 Z" fill="#0B3B8C"/>
+<text x="957" y="323" font-size="11.5" font-weight="800" fill="#FFFFFF" font-family="ui-monospace, Menlo, monospace">scheduled_slaughters</text>
+<text x="957" y="338" font-size="8.6" fill="#E0F4FD">/scheduledslaughter</text>
+<rect x="1172" y="314" width="72" height="17" rx="8" fill="rgba(255,255,255,0.2)"/>
+<text x="1208" y="326" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF">2.214 reg.</text>
+<rect x="955" y="352" width="25" height="13" rx="3" fill="#64748B"/>
+<text x="967.5" y="362" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">SK</text>
+<text x="986" y="362" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">row_id</text>
+<text x="1243" y="362" text-anchor="end" font-size="8.6" fill="#52647D">INT local</text>
+<rect x="955" y="370" width="25" height="13" rx="3" fill="#009FE3"/>
+<text x="967.5" y="380" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">FK</text>
+<text x="986" y="380" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">base_key</text>
+<text x="1243" y="380" text-anchor="end" font-size="8.6" fill="#52647D">[aviario]-[lote]</text>
+<rect x="955" y="388" width="25" height="13" rx="3" fill="#059669"/>
+<text x="967.5" y="398" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">CN</text>
+<text x="986" y="398" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">gta_number / series</text>
+<text x="1243" y="398" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (2 vazias)</text>
+<text x="986" y="416" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">date_sold / catch</text>
+<text x="1243" y="416" text-anchor="end" font-size="8.6" fill="#52647D">TEXT</text>
+<text x="986" y="434" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">date_feeders_raised</text>
+<text x="1243" y="434" text-anchor="end" font-size="8.6" fill="#52647D">TEXT</text>
+<text x="986" y="452" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">head_count</text>
+<text x="1243" y="452" text-anchor="end" font-size="8.6" fill="#52647D">REAL</text>
+<text x="986" y="470" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">projected_avg_weight</text>
+<text x="1243" y="470" text-anchor="end" font-size="8.6" fill="#52647D">REAL (.3f kg)</text>
+<text x="986" y="488" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">table_name</text>
+<text x="1243" y="488" text-anchor="end" font-size="8.6" fill="#52647D">TEXT</text>
+<rect x="955" y="496" width="25" height="13" rx="3" fill="#009FE3"/>
+<text x="967.5" y="506" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">FK</text>
+<text x="986" y="506" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">event_id</text>
+<text x="1243" y="506" text-anchor="end" font-size="8.6" fill="#52647D">TEXT -&gt; queue id</text>
+</g><g filter="url(#shadow)">
+<rect x="947" y="545" width="305" height="216" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M 947 553 Q 947 545 955 545 L 1244 545 Q 1252 545 1252 553 L 1252 585 L 947 585 Z" fill="#0B3B8C"/>
+<text x="957" y="563" font-size="11.5" font-weight="800" fill="#FFFFFF" font-family="ui-monospace, Menlo, monospace">live_chicken_weights</text>
+<text x="957" y="578" font-size="8.6" fill="#E0F4FD">/livechickenweight</text>
+<rect x="1172" y="554" width="72" height="17" rx="8" fill="rgba(255,255,255,0.2)"/>
+<text x="1208" y="566" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF">2.410 reg.</text>
+<rect x="955" y="592" width="25" height="13" rx="3" fill="#64748B"/>
+<text x="967.5" y="602" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">SK</text>
+<text x="986" y="602" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">row_id</text>
+<text x="1243" y="602" text-anchor="end" font-size="8.6" fill="#52647D">INT local</text>
+<rect x="955" y="610" width="25" height="13" rx="3" fill="#009FE3"/>
+<text x="967.5" y="620" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">FK</text>
+<text x="986" y="620" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">base_key</text>
+<text x="1243" y="620" text-anchor="end" font-size="8.6" fill="#52647D">[aviario]-[lote]</text>
+<rect x="955" y="628" width="25" height="13" rx="3" fill="#059669"/>
+<text x="967.5" y="638" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">CN</text>
+<text x="986" y="638" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">fiscal_note</text>
+<text x="1243" y="638" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (42 EXT vazio)</text>
+<text x="986" y="656" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">vehicle_no</text>
+<text x="1243" y="656" text-anchor="end" font-size="8.6" fill="#52647D">TEXT</text>
+<text x="986" y="674" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">farm_head_count / doa</text>
+<text x="1243" y="674" text-anchor="end" font-size="8.6" fill="#52647D">INT</text>
+<text x="986" y="692" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">farm_gross_weight</text>
+<text x="1243" y="692" text-anchor="end" font-size="8.6" fill="#52647D">REAL (0% preenc.)</text>
+<text x="986" y="710" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">farm_net_weight</text>
+<text x="1243" y="710" text-anchor="end" font-size="8.6" fill="#52647D">REAL (kg)</text>
+<text x="986" y="728" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">farm_average_weight</text>
+<text x="1243" y="728" text-anchor="end" font-size="8.6" fill="#52647D">REAL (.3f kg)</text>
+<rect x="955" y="736" width="25" height="13" rx="3" fill="#009FE3"/>
+<text x="967.5" y="746" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">FK</text>
+<text x="986" y="746" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">event_id</text>
+<text x="1243" y="746" text-anchor="end" font-size="8.6" fill="#52647D">TEXT -&gt; queue id</text>
+</g><g filter="url(#shadow)">
+<rect x="475" y="545" width="330" height="198" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M 475 553 Q 475 545 483 545 L 797 545 Q 805 545 805 553 L 805 585 L 475 585 Z" fill="#B8860B"/>
+<text x="485" y="563" font-size="11.5" font-weight="800" fill="#FFFFFF" font-family="ui-monospace, Menlo, monospace">integration_events</text>
+<text x="485" y="578" font-size="8.6" fill="#E0F4FD">Fila bruta / auditoria (100% preservado)</text>
+<rect x="725" y="554" width="72" height="17" rx="8" fill="rgba(255,255,255,0.2)"/>
+<text x="761" y="566" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF">10.692 reg.</text>
+<rect x="483" y="592" width="25" height="13" rx="3" fill="#B8860B"/>
+<text x="495.5" y="602" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">PK</text>
+<text x="514" y="602" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">id</text>
+<text x="796" y="602" text-anchor="end" font-size="8.6" fill="#52647D">UUID da fila (0% FK)</text>
+<text x="514" y="620" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">created_at</text>
+<text x="796" y="620" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (janela ~5h)</text>
+<rect x="483" y="628" width="25" height="13" rx="3" fill="#E2E8F0"/>
+<text x="495.5" y="638" text-anchor="middle" font-size="7.2" font-weight="800" fill="#0F172A">IDX</text>
+<text x="514" y="638" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">route / operation</text>
+<text x="796" y="638" text-anchor="end" font-size="8.6" fill="#52647D">TEXT / Post</text>
+<text x="514" y="656" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">executed</text>
+<text x="796" y="656" text-anchor="end" font-size="8.6" fill="#52647D">INT (0% true)</text>
+<text x="514" y="674" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">identifier / irn</text>
+<text x="796" y="674" text-anchor="end" font-size="8.6" fill="#52647D">TEXT (100% NULL)</text>
+<rect x="483" y="682" width="25" height="13" rx="3" fill="#009FE3"/>
+<text x="495.5" y="692" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF">FK</text>
+<text x="514" y="692" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">base_key</text>
+<text x="796" y="692" text-anchor="end" font-size="8.6" fill="#52647D">[aviario]-[lote]</text>
+<text x="514" y="710" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">raw_document</text>
+<text x="796" y="710" text-anchor="end" font-size="8.6" fill="#52647D">TEXT JSON</text>
+<text x="514" y="728" font-size="9.6" fill="#0F172A" font-family="ui-monospace, Menlo, monospace">source_file</text>
+<text x="796" y="728" text-anchor="end" font-size="8.6" fill="#52647D">TEXT</text>
+</g>
+
+  <g transform="translate(28, 766)">
+    <rect x="0" y="0" width="1224" height="40" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <rect x="12" y="12" width="24" height="14" rx="3" fill="#B8860B"/>
+    <text x="24" y="22" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFF">PK</text>
+    <text x="42" y="23" font-size="9.5" fill="#0F172A">PK Natural</text>
+
+    <rect x="112" y="12" width="24" height="14" rx="3" fill="#64748B"/>
+    <text x="124" y="22" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFF">SK</text>
+    <text x="142" y="23" font-size="9.5" fill="#0F172A">row_id local (origem sem irn)</text>
+
+    <rect x="308" y="12" width="24" height="14" rx="3" fill="#009FE3"/>
+    <text x="320" y="22" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFF">FK</text>
+    <text x="338" y="23" font-size="9.5" fill="#0F172A">Junção [aviario]-[lote]</text>
+
+    <rect x="466" y="12" width="24" height="14" rx="3" fill="#0B3B8C"/>
+    <text x="478" y="22" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFF">UQ</text>
+    <text x="496" y="23" font-size="9.5" fill="#0F172A">Idempotência SHA-1</text>
+
+    <rect x="614" y="12" width="24" height="14" rx="3" fill="#059669"/>
+    <text x="626" y="22" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFF">CN</text>
+    <text x="644" y="23" font-size="9.5" fill="#0F172A">Candidata Natural do Payload</text>
+
+    <text x="1210" y="23" text-anchor="end" font-size="9" fill="#52647D">*2.175 em /batch + 450 auto-criados = 2.625 canônicos (3.625 strings brutas)</text>
+  </g>
+</svg>

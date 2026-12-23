@@ -21,9 +21,23 @@ from collections import Counter, defaultdict
 from datetime import datetime
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_DIR = os.path.dirname(APP_DIR)
+DATA_RAW_DIR = os.path.join(REPO_DIR, "data", "raw")
 CACHE_DIR = os.path.join(APP_DIR, ".cache")
-EXPORT_DIR = "/sdcard/Documents/MTech"
+
+
+def _default_export_dir():
+    env_dir = os.environ.get("MTECH_EXPORT_DIR", "").strip()
+    if env_dir:
+        return env_dir
+    if os.path.isdir("/sdcard") and os.access("/sdcard", os.W_OK):
+        return "/sdcard/Documents/MTech"
+    return os.path.join(REPO_DIR, "data", "exports")
+
+
+EXPORT_DIR = _default_export_dir()
 SEARCH_ROOTS = [
+    (DATA_RAW_DIR, "data/raw"),
     (os.path.expanduser("~/JSON"), "JSON"),
     (os.path.expanduser("~/Downloads"), "Downloads"),
 ]
@@ -104,7 +118,7 @@ def pick_default_file(requested_path, files):
 
 def cache_path_for(file_path):
     st = os.stat(file_path)
-    key = f"{os.path.realpath(file_path)}|{st.st_size}|{st.st_mtime_ns}|v3"
+    key = f"{os.path.realpath(file_path)}|{st.st_size}|{st.st_mtime_ns}|v4"
     digest = hashlib.sha1(key.encode("utf-8")).hexdigest()[:16]
     return os.path.join(CACHE_DIR, f"idx_{digest}.json")
 
@@ -234,6 +248,12 @@ def build_index(file_path):
     food_schema_drift_count = 0
     chick_weight_zero_count = 0
     empty_gta_count = 0
+    identifier_null_count = 0
+    irn_null_count = 0
+    batch_ext_count = 0
+    spot_ext_total_count = 0
+    spot_ext_by_route = Counter()
+    inner_blank_by_route = defaultdict(Counter)
 
     min_ts = ""
     max_ts = ""
@@ -246,8 +266,16 @@ def build_index(file_path):
         route = str(item.get("route", "") or "") or "(vazio)"
         operation = str(item.get("operation", "") or "")
         executed = bool(item.get("executed", False))
-        identifier = str(item.get("identifier", "") or "")
-        irn = str(item.get("irn", "") or "")
+        identifier_raw = item.get("identifier")
+        irn_raw = item.get("irn")
+        identifier_is_null = identifier_raw is None
+        irn_is_null = irn_raw is None
+        if identifier_is_null:
+            identifier_null_count += 1
+        if irn_is_null:
+            irn_null_count += 1
+        identifier = str(identifier_raw or "")
+        irn = str(irn_raw or "")
 
         if created_at:
             if not min_ts or created_at < min_ts:
@@ -392,6 +420,10 @@ def build_index(file_path):
                     route_entities[route].add(complex_entity)
                     produtores[complex_entity] += 1
 
+                for fk, fv in parsed_doc.items():
+                    if fv is None or (isinstance(fv, str) and not fv.strip()):
+                        inner_blank_by_route[route][fk] += 1
+
                 # Route-specific business validations
                 if route == "/vaccinationmedication":
                     tdr = str(parsed_doc.get("treatmentDateRange", ""))
@@ -422,6 +454,15 @@ def build_index(file_path):
         if event_date:
             event_dates[event_date] += 1
 
+        entity_ref = aviario or complex_entity
+        is_spot_ext = "EXT" in entity_ref.upper()
+        is_batch_ext = bool(route == "/batch" and is_spot_ext)
+        if is_spot_ext:
+            spot_ext_total_count += 1
+            spot_ext_by_route[route] += 1
+        if is_batch_ext:
+            batch_ext_count += 1
+
         title_text = aviario or complex_entity or numero_extrato or ident_clean or f"Reg #{idx + 1}"
         if aviario:
             sub_text = f"Extrato {numero_extrato or ident_clean} · BP {cod_cliente} · Lote {lote}"
@@ -437,8 +478,10 @@ def build_index(file_path):
             "operation": operation,
             "executed": executed,
             "identifier": identifier,
+            "identifier_is_null": identifier_is_null,
             "ident_clean": ident_clean,
             "irn": irn,
+            "irn_is_null": irn_is_null,
             "irn_clean": irn_clean,
             "schema": schema,
             "cod_cliente": cod_cliente,
@@ -447,6 +490,8 @@ def build_index(file_path):
             "data_emissao": event_date,
             "aviario": aviario,
             "complex_entity": complex_entity,
+            "is_spot_ext": is_spot_ext,
+            "is_batch_ext": is_batch_ext,
             "numero_extrato": numero_extrato,
             "title_text": title_text,
             "sub_text": sub_text,
@@ -558,6 +603,18 @@ def build_index(file_path):
             "ok": False,
             "detail": f"{trailing_ws_count} registros com espaços à direita (CHAR)",
         })
+    if identifier_null_count > 0 or irn_null_count > 0:
+        checks.append({
+            "label": "Campos de cabeçalho nulos (identifier / irn)",
+            "ok": False,
+            "detail": f"identifier null: {identifier_null_count}/{total} · irn null: {irn_null_count}/{total}",
+        })
+    if batch_ext_count > 0 or spot_ext_total_count > 0:
+        checks.append({
+            "label": "Lotes EXT (frango spot) detectados",
+            "ok": True,
+            "detail": f"{batch_ext_count} em /batch · {spot_ext_total_count} no total em todas as rotas",
+        })
     if sentinel_1899_count > 0 or blank_lotno_count > 0:
         checks.append({
             "label": "Vacinação/Medicação (datas e lotes)",
@@ -606,6 +663,12 @@ def build_index(file_path):
         "food_schema_drift_count": food_schema_drift_count,
         "chick_weight_zero_count": chick_weight_zero_count,
         "empty_gta_count": empty_gta_count,
+        "identifier_null_count": identifier_null_count,
+        "irn_null_count": irn_null_count,
+        "batch_ext_count": batch_ext_count,
+        "spot_ext_total_count": spot_ext_total_count,
+        "spot_ext_by_route": dict(spot_ext_by_route),
+        "inner_blank_by_route": {rt: dict(cnt) for rt, cnt in inner_blank_by_route.items()},
         "min_ts": min_ts[:19].replace("T", " ") if min_ts else "",
         "max_ts": max_ts[:19].replace("T", " ") if max_ts else "",
         "routes": routes_summary,
@@ -1157,9 +1220,9 @@ def cmd_export_clean(args):
         stem = f"{stem}_clean"
     out_obj = cleaned if root_key == "root" else {root_key: cleaned}
 
-    json_dir = os.path.expanduser("~/JSON")
-    os.makedirs(json_dir, exist_ok=True)
-    p1 = os.path.join(json_dir, f"{stem}.json")
+    out_dir = EXPORT_DIR if not (os.path.isdir("/sdcard") and os.access("/sdcard", os.W_OK)) else os.path.expanduser("~/JSON")
+    os.makedirs(out_dir, exist_ok=True)
+    p1 = os.path.join(out_dir, f"{stem}.json")
     with open(p1, "w", encoding="utf-8") as f:
         json.dump(out_obj, f, ensure_ascii=False, indent=2)
 
@@ -1168,7 +1231,7 @@ def cmd_export_clean(args):
         "ok": True,
         "kind": "clean_json",
         "path": p1,
-        "message": f"JSON limpo salvo no Arch ({sz}): ~/JSON/{stem}.json",
+        "message": f"JSON limpo salvo ({sz}): {p1}",
     }, ensure_ascii=False))
 
 

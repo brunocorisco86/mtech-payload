@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MTech Payload Inspector · AgroCenter</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-2: #eef3f9;
+    --border: #d8e2ee;
+    --text: #0f172a;
+    --muted: #52647d;
+    --primary: #0b3b8c;
+    --primary-dark: #082a66;
+    --primary-soft: #e0f4fd;
+    --cyan: #009fe3;
+    --gold: #b8860b;
+    --gold-light: #c59b27;
+    --gold-soft: #fef9e7;
+    --ok: #059669;
+    --ok-bg: #ecfdf5;
+    --warn: #b8860b;
+    --warn-bg: #fef9e7;
+    --bad: #dc2626;
+    --bad-bg: #fef2f2;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(11, 59, 140, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .topbar {
+    background: linear-gradient(135deg, #082a66 0%, #0b3b8c 55%, #009fe3 100%);
+    border-bottom: 3px solid var(--gold);
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 10px rgba(8, 42, 102, 0.22);
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    background: #fff;
+    border-radius: 8px;
+    padding: 4px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+  }
+  .brand-logo img { width: 36px; height: 36px; object-fit: contain; }
+  .brand h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: #e0f4fd;
+  }
+  .file-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .file-controls select {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 13px;
+    min-width: 280px;
+    max-width: 440px;
+    outline: none;
+  }
+  .file-controls select option { color: #0f172a; background: #fff; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  }
+  .btn:hover:not(:disabled) { background: var(--surface-2); border-color: #cbd5e1; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-dark); border-color: var(--primary-dark); }
+  .btn-top {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #fff;
+  }
+  .btn-top:hover:not(:disabled) { background: rgba(255, 255, 255, 0.24); border-color: rgba(255, 255, 255, 0.5); }
+
+  .container { max-width: 1380px; margin: 0 auto; padding: 18px 24px 48px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi { border-top: 3px solid var(--gold); }
+  .kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; color: var(--muted); }
+  .kpi .v { font-size: 24px; font-weight: 800; margin: 4px 0 2px; line-height: 1.1; }
+  .kpi .d { font-size: 12px; color: var(--muted); }
+  .v.ok { color: var(--ok); }
+  .v.warn { color: var(--warn); }
+  .v.bad { color: var(--bad); }
+
+  .export-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .export-bar .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .export-dir { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-pill input { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; margin: 0; }
+  .badge-ext { background: var(--gold-soft); color: #8a6406; border: 1px solid #e7d190; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; margin-left: 5px; }
+  .mer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .mer-card { border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; background: var(--surface); }
+  .mer-card h3 { margin: 0 0 6px; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; }
+  .mer-cols { list-style: none; margin: 8px 0 0; padding: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #334155; }
+  .mer-cols li { padding: 2px 0; border-bottom: 1px dashed #f1f5f9; display: flex; justify-content: space-between; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 3px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .form-field input { width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; }
+  .btn-sm { padding: 4px 8px; font-size: 12px; }
+  .btn-danger { background: var(--bad-bg); color: var(--bad); border-color: #fecaca; }
+  .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+  .dossier-layout { display: grid; grid-template-columns: 380px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 1020px) { .dossier-layout { grid-template-columns: 1fr; } }
+  .batch-item { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer; background: var(--surface); transition: border-color 0.12s, background 0.12s; }
+  .batch-item:hover { background: var(--surface-2); border-color: #94a3b8; }
+  .batch-item.active { border-color: var(--primary); background: #f0fdfa; }
+  .route-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .pill-rt { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: #f1f5f9; color: #94a3b8; }
+  .pill-rt.on { background: var(--primary-soft); color: #115e59; }
+  .dossier-section { margin-top: 14px; }
+  .dossier-section h3 { margin: 0 0 6px; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.4px; color: #334155; display: flex; justify-content: space-between; align-items: center; }
+  .mini-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+  .mini-kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .mini-kpi .mk { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .mini-kpi .mv { font-size: 16px; font-weight: 800; color: var(--text); margin-top: 2px; }
+  .badge-matrix { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+  .step-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .step-card { border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 8px; padding: 10px 12px; background: var(--surface); }
+  .step-card .snum { font-size: 11px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
+  .step-card h3 { margin: 2px 0 4px; font-size: 13.5px; color: var(--primary-dark); }
+  .step-card p { margin: 0 0 4px; font-size: 12px; color: var(--text); }
+  .step-card .simpact { font-size: 11.5px; color: var(--muted); }
+  .cat-route-card { margin-bottom: 12px; }
+  .cat-route-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; border-bottom: 2px solid var(--cyan); padding-bottom: 6px; }
+  .cat-route-head h3 { margin: 0; font-size: 14.5px; color: var(--primary-dark); }
+  .cat-sev-ok { background: var(--ok-bg); color: var(--ok); }
+  .cat-sev-etl { background: var(--gold-soft); color: #8a6406; }
+  .cat-sev-bad { background: var(--bad-bg); color: var(--bad); }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  h2 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #1e293b;
+  }
+  .route-bar-row {
+    display: grid;
+    grid-template-columns: 195px 1fr 120px;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .route-bar-row:hover { background: var(--surface-2); }
+  .route-name { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; color: #0f172a; }
+  .bar-track { height: 14px; background: #e2e8f0; border-radius: 4px; overflow: hidden; display: flex; }
+  .bar-fill { height: 100%; background: var(--primary); }
+  .bar-dup { height: 100%; background: var(--warn); }
+  .route-stat { text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .check-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 9px 10px;
+    border-radius: 8px;
+    margin-bottom: 7px;
+    border: 1px solid var(--border);
+  }
+  .check-item.ok { background: var(--ok-bg); border-color: #a7f3d0; }
+  .check-item.bad { background: var(--warn-bg); border-color: #fde68a; }
+  .check-dot {
+    width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0;
+  }
+  .check-item.ok .check-dot { background: var(--ok); }
+  .check-item.bad .check-dot { background: var(--warn); }
+  .check-title { font-weight: 700; font-size: 13px; }
+  .check-detail { font-size: 12px; color: #334155; }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .filters input, .filters select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .filters input[type="search"] { flex: 1; min-width: 220px; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 9px 10px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #f8fafc; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); }
+  .badge-warn { background: var(--warn-bg); color: #b45309; }
+  .badge-bad { background: var(--bad-bg); color: var(--bad); }
+  .badge-route { background: #e2e8f0; color: #1e293b; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .pagination .btns { display: flex; gap: 6px; align-items: center; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 12px;
+    max-width: 820px;
+    width: 100%;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .modal-head h3 { margin: 0; font-size: 15px; }
+  .modal-body { padding: 16px 18px; overflow-y: auto; }
+  .modal-foot {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface-2);
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 12px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 12px;
+    line-height: 1.45;
+    margin: 8px 0 0;
+  }
+  .kv-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+  .kv-table td { padding: 5px 8px; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+  .kv-table td.k { width: 34%; font-weight: 600; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 9px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    max-width: 460px;
+    display: none;
+    z-index: 60;
+    font-size: 13px;
+  }
+  .toast.open { display: block; }
+  .toast.err { background: #991b1b; }
+  .toast a { color: #5eead4; font-weight: 700; text-decoration: none; margin-left: 8px; }
+  .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+  .small-muted { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-logo"><img src="/assets/cvale-logo.png" alt="C.Vale" onerror="this.parentElement.innerHTML='<strong style=color:#0b3b8c;font-size:11px>C.VALE</strong>'" /></div>
+      <div class="brand">
+        <h1>MTech Payload Inspector · C.Vale</h1>
+        <p id="fileMeta">Carregando arquivos...</p>
+      </div>
+    </div>
+    <div class="file-controls">
+      <select id="fileSelect" title="Arquivo JSON"></select>
+      <button class="btn btn-top" id="btnRefresh" title="Recarregar arquivos e análise">↻ Atualizar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="card kpi">
+        <div class="k">Total de Registros</div>
+        <div class="v" id="kpiTotal">—</div>
+        <div class="d" id="kpiTotalSub">—</div>
+      </div>
+      <div class="card kpi">
+        <div class="k">Saúde dos Dados</div>
+        <div class="v" id="kpiScore">—</div>
+        <div class="d" id="kpiScoreSub">—</div>
+      </div>
+      <div class="card kpi">
+        <div class="k">Pendentes (executed=false)</div>
+        <div class="v" id="kpiPend">—</div>
+        <div class="d" id="kpiPendSub">—</div>
+      </div>
+      <div class="card kpi">
+        <div class="k">Alertas & Duplicados</div>
+        <div class="v" id="kpiAlerts">—</div>
+        <div class="d" id="kpiAlertsSub">—</div>
+      </div>
+    </section>
+
+    <section class="card export-bar">
+      <div class="btns">
+        <button class="btn btn-primary" data-export="audit_zip">⬇ Pacote Auditoria (.ZIP)</button>
+        <button class="btn" data-export="csv">Resumo (.CSV)</button>
+        <button class="btn" data-export="issue_md">Issue Geral (.MD)</button>
+        <button class="btn" data-export="clean_json">JSON Limpo</button>
+        <button class="btn" data-export="extract_pdfs" id="btnExtractPdfs">Extrair PDFs</button>
+        <label class="toggle-pill" title="Oculta lotes da rota /batch que contenham 'EXT' (frango spot)">
+          <input type="checkbox" id="toggleExcludeBatchExt" checked />
+          <span>Ocultar <code>/batch</code> EXT (spot)</span>
+          <span class="badge-ext" id="extBadge">0</span>
+        </label>
+      </div>
+      <div class="export-dir" id="exportDirLabel">Saída: —</div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="panel">Painel de Saúde</button>
+      <button class="tab" data-tab="records">Registros</button>
+      <button class="tab" data-tab="dossier">Dossiê do Lote</button>
+      <button class="tab" data-tab="mer">DER / MER</button>
+      <button class="tab" data-tab="catalog">Biblioteca de Dados</button>
+      <button class="tab" data-tab="crud">CRUD (SQLite)</button>
+      <button class="tab" data-tab="exports">Exportações</button>
+    </nav>
+
+    <section id="tab-panel" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Volume por Rota (clique para filtrar)</h2>
+          <div id="routesChart"></div>
+          <div class="small-muted" style="margin-top:8px;">
+            <span style="display:inline-block;width:10px;height:10px;background:#0b3b8c;border-radius:2px;margin-right:4px;"></span>Total &nbsp;&nbsp;
+            <span style="display:inline-block;width:10px;height:10px;background:#b8860b;border-radius:2px;margin-right:4px;"></span>Duplicados
+          </div>
+        </div>
+        <div class="card">
+          <h2>Auditorias Automáticas</h2>
+          <div id="checksList"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Datas de Evento (Top 12)</h2>
+          <div id="datesChart"></div>
+        </div>
+        <div class="card">
+          <h2>Entidades com Mais Registros (Top 10)</h2>
+          <div id="topEntities"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-records" class="tab-panel">
+      <div class="card">
+        <div class="filters">
+          <input type="search" id="searchInput" placeholder="Buscar por entidade, ID, rota, nota fiscal, GTA, data..." />
+          <select id="statusFilter">
+            <option value="ALL">Status: Todos</option>
+            <option value="ALERT">Com alertas</option>
+            <option value="PEND">Pendentes</option>
+            <option value="EXEC">Executados</option>
+            <option value="PDF">Com PDF</option>
+          </select>
+          <select id="routeFilter"><option value="ALL">Rota: Todas</option></select>
+          <select id="dateFilter"><option value="ALL">Data: Todas</option></select>
+          <select id="perPageSelect">
+            <option value="25">25 / pág</option>
+            <option value="50">50 / pág</option>
+            <option value="100">100 / pág</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Rota</th>
+                <th>Entidade</th>
+                <th>Resumo</th>
+                <th>Data Ref.</th>
+                <th>Status</th>
+                <th>Alertas</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody">
+              <tr><td colspan="7" class="empty">Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <div id="pageInfo">—</div>
+          <div class="btns">
+            <button class="btn" id="btnPrev">← Anterior</button>
+            <button class="btn" id="btnNext">Próxima →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-dossier" class="tab-panel">
+      <div class="card" style="margin-bottom:12px;">
+        <div class="filters" style="margin-bottom:0;">
+          <input type="search" id="dosSearch" placeholder="Buscar estrutura, lote ou núcleo (ex.: 1002, N227, 1040-56)..." />
+          <select id="dosNucleo"><option value="ALL">Núcleo: Todos</option></select>
+          <select id="dosMinRoutes">
+            <option value="1">≥ 1 rota op.</option>
+            <option value="2">≥ 2 rotas op.</option>
+            <option value="3" selected>≥ 3 rotas op.</option>
+            <option value="4">≥ 4 rotas op.</option>
+            <option value="0">Todos (incl. só /batch)</option>
+          </select>
+          <select id="dosMinHealth" title="Filtrar por Score de Saúde dos Dados (0–100)">
+            <option value="0">Saúde: Todas</option>
+            <option value="80">Saudáveis (≥ 80)</option>
+            <option value="55">Atenção+ (≥ 55)</option>
+          </select>
+          <label class="toggle-pill" title="Prioriza lotes com maior Score de Saúde dos Dados (completude + integridade)">
+            <input type="checkbox" id="dosSortHealth" checked />
+            <span>Maior saúde primeiro</span>
+          </label>
+          <label class="toggle-pill" title="Oculta lotes de Matrizes (prefixos P*/R* e rações RM*)">
+            <input type="checkbox" id="dosExcludeMatrix" checked />
+            <span>Ocultar Matrizes (P*/R*)</span>
+          </label>
+          <button class="btn" id="btnDosRefresh">↻ Atualizar</button>
+        </div>
+      </div>
+
+      <div class="dossier-layout">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h2 style="margin:0;">Lotes Canônicos</h2>
+            <span class="small-muted" id="dosListMeta">—</span>
+          </div>
+          <div id="dosList"></div>
+          <div class="pagination">
+            <div id="dosPageInfo" class="small-muted">—</div>
+            <div class="btns">
+              <button class="btn btn-sm" id="btnDosPrev">←</button>
+              <button class="btn btn-sm" id="btnDosNext">→</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="dosDetailCard">
+          <div class="empty">Selecione um lote ao lado para visualizar o descritivo 360° (previsão, alojamento, ração, vacinação, abate e pesagem).</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-mer" class="tab-panel">
+      <div class="card" style="margin-bottom:14px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h2 style="margin:0;">Modelo Relacional (MER / DER) — SQLite</h2>
+            <div class="small-muted" id="merMeta">Carregando status do banco...</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn" href="/api/db/der.svg" download="DER_MTECH_CVALE.svg">⬇ Exportar DER (.SVG)</a>
+            <a class="btn" href="/api/db/der.pdf" download>⬇ Exportar DER (.PDF)</a>
+            <button class="btn btn-primary" id="btnImportDb">⇪ Importar JSON → SQLite</button>
+            <button class="btn" id="btnRefreshMer">↻ Atualizar DER</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <h2>Diagrama Entidade-Relacionamento (DER Visual)</h2>
+        <div id="derSvgWrap" style="overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:#f4f7fb;"></div>
+      </div>
+      <div class="mer-grid" id="merGrid"></div>
+      <div class="card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h2 style="margin:0;">Taxa de Preenchimento por Tabela e Campo (Case Executivo)</h2>
+          <span class="badge badge-ok" id="compOverallBadge">—</span>
+        </div>
+        <div id="compGrid"></div>
+      </div>
+      <div class="card">
+        <h2>DDL SQL Executável (SQLite)</h2>
+        <pre id="merDdl">Carregando...</pre>
+      </div>
+    </section>
+
+    <section id="tab-catalog" class="tab-panel">
+      <div class="card" style="margin-bottom:12px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h2 style="margin:0;">Biblioteca de Dados &amp; Guia de Integração (MTech → AgroCenter)</h2>
+            <div class="small-muted" id="catMeta">Rota por rota, campo por campo, com regras de negócio confirmadas e estatísticas ao vivo.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-primary" href="/api/catalog/pdf" download>⬇ Documento Executivo (.PDF)</a>
+            <a class="btn" href="/api/catalog/markdown" download="BIBLIOTECA_DADOS_INTEGRACAO.md">⬇ Guia Completo (.MD)</a>
+          </div>
+        </div>
+      </div>
+
+      <h2 style="margin:6px 0 8px;">Como chegamos no DER e no Dossiê 360°</h2>
+      <div class="step-grid" id="catPipeline"></div>
+
+      <div class="card" style="margin-bottom:12px;">
+        <div class="filters" style="margin-bottom:0;">
+          <input type="search" id="catSearch" placeholder="Buscar rota, campo, regra ETL ou anomalia (ex.: farmGrossWeight, age, 1899, SAP)..." />
+          <label class="toggle-pill">
+            <input type="checkbox" id="catOnlyIssues" />
+            <span>Somente ETL / Falhas de origem</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="catRoutes"></div>
+    </section>
+
+    <section id="tab-crud" class="tab-panel">
+      <div class="card">
+        <div class="filters">
+          <select id="crudTableSelect" style="min-width:260px;"></select>
+          <input type="search" id="crudSearchInput" placeholder="Buscar na tabela SQLite..." />
+          <button class="btn btn-primary" id="btnCrudNew">+ Novo registro</button>
+          <button class="btn" id="btnCrudRefresh">↻</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="crudHead"></thead>
+            <tbody id="crudBody"><tr><td class="empty">Carregando tabela...</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <div id="crudPageInfo">—</div>
+          <div class="btns">
+            <button class="btn" id="btnCrudPrev">← Anterior</button>
+            <button class="btn" id="btnCrudNext">Próxima →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-exports" class="tab-panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 style="margin:0;">Arquivos Gerados</h2>
+          <button class="btn" id="btnRefreshExports">↻ Atualizar lista</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Arquivo</th>
+                <th>Tamanho</th>
+                <th>Modificado em</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="exportsBody">
+              <tr><td colspan="4" class="empty">Nenhuma exportação ainda.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Detalhe do Registro</h3>
+        <button class="btn" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot">
+        <button class="btn" id="modalIssueBtn">Gerar Issue (.MD) deste registro</button>
+        <button class="btn btn-primary" id="modalCloseBtn">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="crudModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="crudModalTitle">Novo Registro</h3>
+        <button class="btn" id="crudModalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="crudForm" class="form-grid"></form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="crudModalCancel">Cancelar</button>
+        <button class="btn btn-primary" id="crudModalSave">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  path: "",
+  status: "ALL",
+  route: "ALL",
+  date: "ALL",
+  q: "",
+  exclude_batch_ext: true,
+  page: 1,
+  per_page: 25,
+  pages: 1,
+  activeIdx: -1,
+  searchTimer: null,
+  toastTimer: null,
+};
+
+const $ = (id) => document.getElementById(id);
+const fmtInt = (n) => Number(n || 0).toLocaleString("pt-BR");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+
+function showToast(msg, isErr = false, downloadUrl = "") {
+  const el = $("toast");
+  el.className = "toast open" + (isErr ? " err" : "");
+  el.innerHTML = esc(msg) + (downloadUrl ? ` <a href="${esc(downloadUrl)}" download>Baixar</a>` : "");
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => { el.className = "toast"; }, 6500);
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${name}`));
+  if (name === "exports") loadExports();
+  if (name === "dossier") loadDossierList();
+  if (name === "mer") loadMer();
+  if (name === "catalog") loadCatalog();
+  if (name === "crud") initCrudAndLoad();
+}
+
+async function loadView() {
+  const params = new URLSearchParams({
+    path: state.path,
+    status: state.status,
+    route: state.route,
+    date: state.date,
+    q: state.q,
+    exclude_batch_ext: state.exclude_batch_ext ? "1" : "0",
+    page: String(state.page),
+    per_page: String(state.per_page),
+  });
+  let data;
+  try {
+    const resp = await fetch(`/api/view?${params.toString()}`);
+    data = await resp.json();
+  } catch (err) {
+    showToast(`Erro ao conectar ao servidor: ${err.message}`, true);
+    return;
+  }
+
+  // Populate file selector
+  const fs = $("fileSelect");
+  if (data.files && data.files.length) {
+    fs.innerHTML = data.files.map((f) =>
+      `<option value="${esc(f.path)}" ${f.path === data.selected_path ? "selected" : ""}>[${esc(f.origin)}] ${esc(f.name)} (${esc(f.size_fmt)})</option>`
+    ).join("");
+  } else {
+    fs.innerHTML = `<option value="">Nenhum JSON encontrado</option>`;
+  }
+
+  if (!data.ok) {
+    $("fileMeta").textContent = data.err || "Erro ao carregar arquivo";
+    $("recordsBody").innerHTML = `<tr><td colspan="7" class="empty">${esc(data.err)}</td></tr>`;
+    return;
+  }
+
+  state.path = data.selected_path;
+  const s = data.summary || {};
+  $("exportDirLabel").textContent = `Saída: ${data.export_dir || "—"}`;
+  $("fileMeta").textContent = `${data.name} · ${data.size_fmt} · ${s.min_ts || "—"} até ${s.max_ts || "—"}`;
+
+  const extCount = s.batch_ext_count || 0;
+  $("extBadge").textContent = state.exclude_batch_ext
+    ? `${fmtInt(s.batch_ext_excluded || 0)} ocultos`
+    : `${fmtInt(extCount)} visíveis`;
+
+  $("kpiTotal").textContent = fmtInt(state.exclude_batch_ext ? (s.visible_total ?? s.total) : s.total);
+  $("kpiTotalSub").textContent = state.exclude_batch_ext && (s.batch_ext_excluded || 0) > 0
+    ? `${fmtInt(s.total)} bruto (${fmtInt(s.batch_ext_excluded)} EXT ocultos)`
+    : `${fmtInt(s.routes_count)} rota(s) · ${fmtInt(s.unique_entities)} entidades únicas`;
+
+  const scoreEl = $("kpiScore");
+  scoreEl.textContent = `${s.health_score ?? 0}%`;
+  scoreEl.className = "v " + ((s.health_score >= 85) ? "ok" : (s.health_score >= 60) ? "warn" : "bad");
+  $("kpiScoreSub").textContent = s.health_label || "";
+
+  const pendEl = $("kpiPend");
+  pendEl.textContent = fmtInt(s.executed_false);
+  pendEl.className = "v " + (s.executed_false > 0 ? "bad" : "ok");
+  $("kpiPendSub").textContent = `${fmtInt(s.executed_true)} executado(s)`;
+
+  const alEl = $("kpiAlerts");
+  alEl.textContent = fmtInt(s.alert_records);
+  alEl.className = "v " + (s.alert_records > 0 ? "warn" : "ok");
+  $("kpiAlertsSub").textContent = `${fmtInt(s.redundant_docs)} dup. · ${fmtInt(s.trailing_ws_count)} padding CHAR`;
+
+  $("btnExtractPdfs").disabled = !(s.pdf_count > 0);
+  $("btnExtractPdfs").title = s.pdf_count > 0 ? `${s.pdf_count} PDF(s) disponíveis` : "Este arquivo não contém PDFs embutidos";
+
+  // Routes chart
+  const routes = s.routes || [];
+  const maxR = Math.max(1, ...routes.map((r) => r.count));
+  $("routesChart").innerHTML = routes.map((r) => {
+    const wTot = Math.max(2, (r.count / maxR) * 100);
+    const wDup = r.redundant ? Math.min(wTot, (r.redundant / maxR) * 100) : 0;
+    return `
+      <div class="route-bar-row" data-route="${esc(r.label)}" title="Filtrar por ${esc(r.label)}">
+        <div class="route-name">${esc(r.label)}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${(wTot - wDup).toFixed(1)}%"></div>
+          ${wDup > 0 ? `<div class="bar-dup" style="width:${wDup.toFixed(1)}%"></div>` : ""}
+        </div>
+        <div class="route-stat">${fmtInt(r.count)} (${r.pct}%)</div>
+      </div>`;
+  }).join("") || `<div class="empty">Sem rotas</div>`;
+
+  document.querySelectorAll(".route-bar-row").forEach((el) => {
+    el.addEventListener("click", () => {
+      state.route = el.dataset.route;
+      state.page = 1;
+      $("routeFilter").value = state.route;
+      switchTab("records");
+      loadView();
+    });
+  });
+
+  // Checks
+  $("checksList").innerHTML = (s.checks || []).map((c) => `
+    <div class="check-item ${c.ok ? "ok" : "bad"}">
+      <div class="check-dot"></div>
+      <div>
+        <div class="check-title">${esc(c.label)}</div>
+        <div class="check-detail">${esc(c.detail)}</div>
+      </div>
+    </div>
+  `).join("") || `<div class="empty">Sem auditorias</div>`;
+
+  // Dates chart
+  const dates = s.emissoes || [];
+  $("datesChart").innerHTML = dates.map((d) => `
+    <div class="route-bar-row" data-date="${esc(d.date)}" style="grid-template-columns:100px 1fr 80px;">
+      <div class="route-name">${esc(d.date)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${d.pct}%"></div></div>
+      <div class="route-stat">${fmtInt(d.count)}</div>
+    </div>
+  `).join("") || `<div class="empty">Sem datas</div>`;
+
+  document.querySelectorAll("[data-date]").forEach((el) => {
+    el.addEventListener("click", () => {
+      state.date = el.dataset.date;
+      state.page = 1;
+      $("dateFilter").value = state.date;
+      switchTab("records");
+      loadView();
+    });
+  });
+
+  // Top entities
+  const ents = s.top_produtores || [];
+  const maxE = Math.max(1, ...ents.map((e) => e.count));
+  $("topEntities").innerHTML = ents.map((e) => `
+    <div class="route-bar-row" data-ent="${esc(e.label)}" style="grid-template-columns:150px 1fr 80px;">
+      <div class="route-name">${esc(e.label)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${((e.count / maxE) * 100).toFixed(1)}%"></div></div>
+      <div class="route-stat">${fmtInt(e.count)}</div>
+    </div>
+  `).join("") || `<div class="empty">Sem entidades</div>`;
+
+  document.querySelectorAll("[data-ent]").forEach((el) => {
+    el.addEventListener("click", () => {
+      state.q = el.dataset.ent;
+      state.page = 1;
+      $("searchInput").value = state.q;
+      switchTab("records");
+      loadView();
+    });
+  });
+
+  // Update route & date filter dropdowns preserving selection
+  const rf = $("routeFilter");
+  rf.innerHTML = `<option value="ALL">Rota: Todas</option>` +
+    routes.map((r) => `<option value="${esc(r.label)}" ${r.label === state.route ? "selected" : ""}>${esc(r.label)} (${fmtInt(r.count)})</option>`).join("");
+  const df = $("dateFilter");
+  df.innerHTML = `<option value="ALL">Data: Todas</option>` +
+    dates.map((d) => `<option value="${esc(d.date)}" ${d.date === state.date ? "selected" : ""}>${esc(d.date)} (${fmtInt(d.count)})</option>`).join("");
+
+  // Records table
+  const recs = data.records || [];
+  if (!recs.length) {
+    $("recordsBody").innerHTML = `<tr><td colspan="7" class="empty">Nenhum registro corresponde aos filtros.</td></tr>`;
+  } else {
+    $("recordsBody").innerHTML = recs.map((r) => `
+      <tr data-idx="${r.idx}">
+        <td class="mono">${r.idx + 1}</td>
+        <td><span class="badge badge-route">${esc(r.route)}</span></td>
+        <td><strong>${esc(r.title_text)}</strong>${r.is_spot_ext ? '<span class="badge-ext">EXT</span>' : ''}</td>
+        <td class="small-muted">${esc(r.sub_text)}</td>
+        <td class="mono">${esc(r.data_emissao || "—")}</td>
+        <td>${r.executed ? '<span class="badge badge-ok">EXEC</span>' : '<span class="badge badge-bad">PEND</span>'}</td>
+        <td>${r.alerts_count ? `<span class="badge badge-warn">${r.alerts_count} alerta(s)</span>` : '<span class="badge badge-ok">OK</span>'}</td>
+      </tr>
+    `).join("");
+    document.querySelectorAll("#recordsBody tr[data-idx]").forEach((tr) => {
+      tr.addEventListener("click", () => openDetail(Number(tr.dataset.idx)));
+    });
+  }
+
+  const pg = data.pagination || {};
+  state.pages = pg.pages || 1;
+  $("pageInfo").textContent = pg.total
+    ? `Mostrando ${fmtInt(pg.start)}–${fmtInt(pg.end)} de ${fmtInt(pg.total)} registro(s) · Página ${pg.page} de ${pg.pages}`
+    : "0 registros";
+  $("btnPrev").disabled = (pg.page || 1) <= 1;
+  $("btnNext").disabled = (pg.page || 1) >= (pg.pages || 1);
+}
+
+async function openDetail(idx) {
+  state.activeIdx = idx;
+  $("modalTitle").textContent = `Registro #${idx + 1} · Carregando...`;
+  $("modalBody").innerHTML = `<div class="empty">Carregando detalhes...</div>`;
+  $("detailModal").classList.add("open");
+
+  try {
+    const resp = await fetch(`/api/detail?path=${encodeURIComponent(state.path)}&idx=${idx}`);
+    const d = await resp.json();
+    if (!d.ok) {
+      $("modalBody").innerHTML = `<div class="empty">${esc(d.err || "Erro ao carregar")}</div>`;
+      return;
+    }
+    $("modalTitle").textContent = `Registro #${idx + 1} · ${d.route} · ${d.title_text}`;
+    const alertsHtml = (d.alerts && d.alerts.length)
+      ? `<div style="margin-bottom:12px;">${d.alerts.map((a) => `<div class="check-item bad"><div class="check-dot"></div><div class="check-detail">${esc(a)}</div></div>`).join("")}</div>`
+      : `<div class="check-item ok" style="margin-bottom:12px;"><div class="check-dot"></div><div class="check-detail">Nenhum alerta neste registro.</div></div>`;
+
+    const rowsHtml = (d.dd_rows || []).map((kv) =>
+      `<tr><td class="k">${esc(kv.k)}</td><td class="mono">${esc(kv.v)}</td></tr>`
+    ).join("");
+
+    const rawStr = d.raw_json ? JSON.stringify(d.raw_json, null, 2) : "";
+    const nullFmt = (v) => (v === null || v === undefined || v === "") ? '<span class="badge badge-warn">&lt;null&gt;</span>' : esc(v);
+    $("modalBody").innerHTML = `
+      ${alertsHtml}
+      <table class="kv-table">
+        <tr><td class="k">id</td><td class="mono">${esc(d.id)}</td></tr>
+        <tr><td class="k">created_at</td><td class="mono">${esc(d.created_at)}</td></tr>
+        <tr><td class="k">route / operation</td><td class="mono">${esc(d.route)} (${esc(d.operation)})</td></tr>
+        <tr><td class="k">executed</td><td class="mono">${esc(String(d.executed))}</td></tr>
+        <tr><td class="k">identifier</td><td class="mono">${d.identifier_is_null ? '<span class="badge badge-warn">&lt;null&gt;</span>' : nullFmt(d.identifier)}</td></tr>
+        <tr><td class="k">irn</td><td class="mono">${d.irn_is_null ? '<span class="badge badge-warn">&lt;null&gt;</span>' : nullFmt(d.irn)}</td></tr>
+        ${rowsHtml}
+      </table>
+      ${rawStr ? `<h2>Payload Completo</h2><pre>${esc(rawStr)}</pre>` : ""}
+    `;
+  } catch (err) {
+    $("modalBody").innerHTML = `<div class="empty">Erro: ${esc(err.message)}</div>`;
+  }
+}
+
+async function runExport(kind, recIdx = -1) {
+  if (!state.path) return;
+  showToast("Gerando arquivo, aguarde...");
+  try {
+    const resp = await fetch("/api/export", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind, path: state.path, idx: recIdx }),
+    });
+    const res = await resp.json();
+    if (!res.ok) {
+      showToast(res.message || res.err || "Falha na exportação.", true);
+      return;
+    }
+    showToast(res.message || "Exportação concluída!", false, res.download_url || "");
+    loadExports();
+  } catch (err) {
+    showToast(`Erro na exportação: ${err.message}`, true);
+  }
+}
+
+async function loadExports() {
+  try {
+    const resp = await fetch("/api/exports");
+    const data = await resp.json();
+    const list = data.exports || [];
+    if (!list.length) {
+      $("exportsBody").innerHTML = `<tr><td colspan="4" class="empty">Nenhuma exportação encontrada em ${esc(data.export_dir || "data/exports")}.</td></tr>`;
+      return;
+    }
+    $("exportsBody").innerHTML = list.map((it) => `
+      <tr>
+        <td class="mono"><strong>${esc(it.name)}</strong></td>
+        <td>${esc(it.size_fmt)}</td>
+        <td class="mono">${esc(it.mtime_fmt)}</td>
+        <td><a class="btn" href="${esc(it.download_url)}" download>⬇ Baixar</a></td>
+      </tr>
+    `).join("");
+  } catch (err) {
+    $("exportsBody").innerHTML = `<tr><td colspan="4" class="empty">Erro: ${esc(err.message)}</td></tr>`;
+  }
+}
+
+// Event bindings
+document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+document.querySelectorAll("[data-export]").forEach((b) => b.addEventListener("click", () => runExport(b.dataset.export)));
+
+$("fileSelect").addEventListener("change", (e) => {
+  state.path = e.target.value;
+  state.route = "ALL";
+  state.date = "ALL";
+  state.page = 1;
+  loadView();
+});
+$("btnRefresh").addEventListener("click", loadView);
+$("btnRefreshExports").addEventListener("click", loadExports);
+$("toggleExcludeBatchExt").addEventListener("change", (e) => {
+  state.exclude_batch_ext = e.target.checked;
+  state.page = 1;
+  loadView();
+  if ($("tab-dossier").classList.contains("active")) loadDossierList();
+  if ($("tab-crud").classList.contains("active")) loadCrudRows();
+});
+$("statusFilter").addEventListener("change", (e) => { state.status = e.target.value; state.page = 1; loadView(); });
+$("routeFilter").addEventListener("change", (e) => { state.route = e.target.value; state.page = 1; loadView(); });
+$("dateFilter").addEventListener("change", (e) => { state.date = e.target.value; state.page = 1; loadView(); });
+$("perPageSelect").addEventListener("change", (e) => { state.per_page = Number(e.target.value); state.page = 1; loadView(); });
+$("searchInput").addEventListener("input", (e) => {
+  clearTimeout(state.searchTimer);
+  state.searchTimer = setTimeout(() => { state.q = e.target.value.trim(); state.page = 1; loadView(); }, 250);
+});
+$("btnPrev").addEventListener("click", () => { if (state.page > 1) { state.page--; loadView(); } });
+$("btnNext").addEventListener("click", () => { if (state.page < state.pages) { state.page++; loadView(); } });
+
+const closeModal = () => $("detailModal").classList.remove("open");
+$("modalClose").addEventListener("click", closeModal);
+$("modalCloseBtn").addEventListener("click", closeModal);
+$("detailModal").addEventListener("click", (e) => { if (e.target === $("detailModal")) closeModal(); });
+$("modalIssueBtn").addEventListener("click", () => { if (state.activeIdx >= 0) runExport("issue_md", state.activeIdx); });
+
+// ---------- DER / MER & CRUD (SQLite) ----------
+const crudState = {
+  tables: [],
+  table: "batches",
+  q: "",
+  page: 1,
+  pages: 1,
+  mode: "create",
+  editingPk: null,
+  activeSpec: null,
+  searchTimer: null,
+};
+
+async function loadMer() {
+  try {
+    const resp = await fetch("/api/db/mer");
+    const data = await resp.json();
+    if (!data.ok) { showToast(data.err || "Erro ao carregar DER", true); return; }
+    crudState.tables = data.tables || [];
+    const kb = ((data.db_size_bytes || 0) / 1024).toFixed(1);
+    $("merMeta").textContent = `${data.db_path} (${kb} KB) · ${data.tables.length} tabelas`;
+    $("merDdl").textContent = data.ddl_sql || "";
+    $("derSvgWrap").innerHTML = `<img src="/api/db/der.svg?t=${Date.now()}" alt="DER MTech C.Vale" style="width:100%;min-width:860px;display:block;" />`;
+    $("merGrid").innerHTML = data.tables.map((t) => {
+      let extra = "";
+      if (t.name === "batches") {
+        extra = `<div class="small-muted">Em <code>/batch</code>: <strong>${fmtInt(t.in_batch_route)}</strong> · Auto-criados: <strong>${fmtInt(t.auto_created)}</strong> · EXT: <strong>${fmtInt(t.ext_count)}</strong></div>`;
+      } else if (t.name !== "integration_events") {
+        extra = `<div class="small-muted">Overlap c/ <code>/batch</code>: <strong>${fmtInt(t.in_batch_overlap)}/${fmtInt(t.unique_batches)}</strong> (${t.overlap_pct}%)</div>`;
+      }
+      const cols = t.columns.map((c) => `<li><span>${esc(c.name)}${c.name === t.pk ? " <strong>(PK)</strong>" : ""}</span><span style="color:#64748b">${esc(c.type)}</span></li>`).join("");
+      return `
+        <div class="mer-card">
+          <h3><span>${esc(t.name)}</span><span class="badge badge-ok">${fmtInt(t.count)} reg.</span></h3>
+          <div class="small-muted" style="margin-bottom:4px;">Rota: <code>${esc(t.route)}</code></div>
+          ${extra}
+          <ul class="mer-cols">${cols}</ul>
+        </div>`;
+    }).join("");
+    loadCompleteness();
+  } catch (err) {
+    showToast(`Erro ao carregar DER: ${err.message}`, true);
+  }
+}
+
+async function loadCompleteness() {
+  try {
+    const resp = await fetch("/api/db/completeness");
+    const c = await resp.json();
+    if (!c.ok) return;
+    $("compOverallBadge").textContent = `Geral: ${c.overall_pct}% (${fmtInt(c.overall_filled)}/${fmtInt(c.overall_cells)} células)`;
+    $("compGrid").innerHTML = (c.tables || []).map((t) => {
+      const gapHtml = (t.gaps || []).length
+        ? t.gaps.map((g) => `<span class="badge ${g.pct < 50 ? "badge-bad" : "badge-warn"}" style="margin:2px 4px 2px 0;">${esc(g.field)}: ${g.pct}% (${fmtInt(g.missing)} vazio)</span>`).join("")
+        : `<span class="badge badge-ok">100% preenchido</span>`;
+      const barCol = t.pct >= 95 ? "#0b3b8c" : (t.pct >= 80 ? "#009fe3" : "#b8860b");
+      return `<div style="padding:8px 0;border-bottom:1px solid #eef3f9;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong class="mono">${esc(t.table)}</strong>
+          <span class="small-muted">${fmtInt(t.rows)} reg. · <strong>${t.pct}%</strong></span>
+        </div>
+        <div class="bar-track" style="height:10px;margin-bottom:4px;"><div class="bar-fill" style="width:${t.pct}%;background:${barCol};"></div></div>
+        <div>${gapHtml}</div>
+      </div>`;
+    }).join("");
+  } catch (_) {}
+}
+
+async function importJsonToDb() {
+  showToast("Importando JSON para SQLite, aguarde...");
+  try {
+    const resp = await fetch("/api/db/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path: state.path }),
+    });
+    const res = await resp.json();
+    if (!res.ok) { showToast(res.err || "Falha ao importar.", true); return; }
+    showToast(res.message);
+    await loadMer();
+    if ($("tab-crud").classList.contains("active")) loadCrudRows();
+  } catch (err) {
+    showToast(`Erro na importação: ${err.message}`, true);
+  }
+}
+
+async function initCrudAndLoad() {
+  if (!crudState.tables.length) {
+    await loadMer();
+  }
+  const sel = $("crudTableSelect");
+  sel.innerHTML = crudState.tables.map((t) =>
+    `<option value="${esc(t.name)}" ${t.name === crudState.table ? "selected" : ""}>${esc(t.label)} (${fmtInt(t.count)})</option>`
+  ).join("");
+  await loadCrudRows();
+}
+
+async function loadCrudRows() {
+  const params = new URLSearchParams({
+    q: crudState.q,
+    page: String(crudState.page),
+    per_page: "25",
+    exclude_batch_ext: state.exclude_batch_ext ? "1" : "0",
+  });
+  try {
+    const resp = await fetch(`/api/db/tables/${encodeURIComponent(crudState.table)}?${params.toString()}`);
+    const data = await resp.json();
+    if (!data.ok) {
+      $("crudBody").innerHTML = `<tr><td class="empty">${esc(data.err)}</td></tr>`;
+      return;
+    }
+    crudState.activeSpec = data.spec;
+    const cols = data.spec.columns.slice(0, 7);
+    $("crudHead").innerHTML = `<tr>${cols.map((c) => `<th>${esc(c.name)}</th>`).join("")}<th>Ações</th></tr>`;
+    const rows = data.rows || [];
+    if (!rows.length) {
+      $("crudBody").innerHTML = `<tr><td colspan="${cols.length + 1}" class="empty">Nenhum registro encontrado. Clique em "Importar JSON → SQLite" na aba DER / MER ou em "+ Novo registro".</td></tr>`;
+    } else {
+      const pk = data.spec.pk;
+      $("crudBody").innerHTML = rows.map((r) => {
+        const pkEnc = encodeURIComponent(String(r[pk] ?? ""));
+        const tds = cols.map((c) => {
+          const v = r[c.name];
+          return `<td class="mono">${v === null || v === undefined ? '<span class="badge badge-warn">&lt;null&gt;</span>' : esc(String(v).slice(0, 48))}</td>`;
+        }).join("");
+        return `<tr>${tds}<td style="white-space:nowrap;">
+          <button class="btn btn-sm" data-crud-edit="${pkEnc}">Editar</button>
+          <button class="btn btn-sm btn-danger" data-crud-del="${pkEnc}">Excluir</button>
+        </td></tr>`;
+      }).join("");
+      document.querySelectorAll("[data-crud-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => openCrudModal("edit", decodeURIComponent(btn.dataset.crudEdit)));
+      });
+      document.querySelectorAll("[data-crud-del]").forEach((btn) => {
+        btn.addEventListener("click", () => deleteCrudRow(decodeURIComponent(btn.dataset.crudDel)));
+      });
+    }
+    const pg = data.pagination || {};
+    crudState.pages = pg.pages || 1;
+    $("crudPageInfo").textContent = pg.total
+      ? `Mostrando ${fmtInt(pg.start)}–${fmtInt(pg.end)} de ${fmtInt(pg.total)} · Página ${pg.page} de ${pg.pages}`
+      : "0 registros";
+    $("btnCrudPrev").disabled = (pg.page || 1) <= 1;
+    $("btnCrudNext").disabled = (pg.page || 1) >= (pg.pages || 1);
+  } catch (err) {
+    showToast(`Erro ao listar tabela: ${err.message}`, true);
+  }
+}
+
+async function openCrudModal(mode, pkVal = null) {
+  crudState.mode = mode;
+  crudState.editingPk = pkVal;
+  const spec = crudState.activeSpec;
+  if (!spec) return;
+  let existing = {};
+  if (mode === "edit" && pkVal !== null) {
+    const resp = await fetch(`/api/db/tables/${encodeURIComponent(crudState.table)}/${encodeURIComponent(pkVal)}`);
+    const d = await resp.json();
+    if (!d.ok) { showToast(d.err || "Registro não encontrado", true); return; }
+    existing = d.row || {};
+  }
+  $("crudModalTitle").textContent = mode === "edit" ? `Editar ${crudState.table} (${pkVal})` : `Novo registro em ${crudState.table}`;
+  const fields = spec.columns.filter((c) => c.editable && !(mode === "edit" && c.name === spec.pk));
+  $("crudForm").innerHTML = fields.map((c) => `
+    <div class="form-field">
+      <label for="cf_${esc(c.name)}">${esc(c.name)}${c.required ? " *" : ""} (${esc(c.type)})</label>
+      <input id="cf_${esc(c.name)}" name="${esc(c.name)}" value="${esc(existing[c.name] ?? "")}" ${c.required ? "required" : ""} />
+    </div>
+  `).join("");
+  $("crudModal").classList.add("open");
+}
+
+async function saveCrudModal() {
+  const spec = crudState.activeSpec;
+  if (!spec) return;
+  const payload = {};
+  spec.columns.filter((c) => c.editable && !(crudState.mode === "edit" && c.name === spec.pk)).forEach((c) => {
+    const el = document.getElementById(`cf_${c.name}`);
+    if (el) payload[c.name] = el.value;
+  });
+  const url = crudState.mode === "edit"
+    ? `/api/db/tables/${encodeURIComponent(crudState.table)}/${encodeURIComponent(crudState.editingPk)}`
+    : `/api/db/tables/${encodeURIComponent(crudState.table)}`;
+  const method = crudState.mode === "edit" ? "PUT" : "POST";
+  const resp = await fetch(url, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const res = await resp.json();
+  if (!res.ok) { showToast(res.err || "Erro ao salvar", true); return; }
+  showToast(res.message || "Salvo!");
+  $("crudModal").classList.remove("open");
+  loadCrudRows();
+}
+
+async function deleteCrudRow(pkVal) {
+  if (!confirm(`Excluir registro '${pkVal}' de '${crudState.table}'?`)) return;
+  const resp = await fetch(`/api/db/tables/${encodeURIComponent(crudState.table)}/${encodeURIComponent(pkVal)}`, { method: "DELETE" });
+  const res = await resp.json();
+  if (!res.ok) { showToast(res.err || "Erro ao excluir", true); return; }
+  showToast(res.message || "Excluído!");
+  loadCrudRows();
+}
+
+$("btnImportDb").addEventListener("click", importJsonToDb);
+$("btnRefreshMer").addEventListener("click", loadMer);
+$("crudTableSelect").addEventListener("change", (e) => { crudState.table = e.target.value; crudState.page = 1; loadCrudRows(); });
+$("crudSearchInput").addEventListener("input", (e) => {
+  clearTimeout(crudState.searchTimer);
+  crudState.searchTimer = setTimeout(() => { crudState.q = e.target.value.trim(); crudState.page = 1; loadCrudRows(); }, 250);
+});
+$("btnCrudNew").addEventListener("click", () => openCrudModal("create"));
+$("btnCrudRefresh").addEventListener("click", loadCrudRows);
+$("btnCrudPrev").addEventListener("click", () => { if (crudState.page > 1) { crudState.page--; loadCrudRows(); } });
+$("btnCrudNext").addEventListener("click", () => { if (crudState.page < crudState.pages) { crudState.page++; loadCrudRows(); } });
+const closeCrudModal = () => $("crudModal").classList.remove("open");
+$("crudModalClose").addEventListener("click", closeCrudModal);
+$("crudModalCancel").addEventListener("click", closeCrudModal);
+$("crudModalSave").addEventListener("click", saveCrudModal);
+$("crudModal").addEventListener("click", (e) => { if (e.target === $("crudModal")) closeCrudModal(); });
+
+// ---------- Dossiê do Lote (360°) ----------
+const dosState = { q: "", nucleo: "ALL", min_routes: 3, min_health: 0, sort_health: true, exclude_matrix: true, page: 1, pages: 1, activeKey: "", lastDossier: null, timer: null };
+
+async function loadDossierList() {
+  const params = new URLSearchParams({
+    q: dosState.q,
+    nucleo: dosState.nucleo,
+    min_routes: String(dosState.min_routes),
+    min_health: String(dosState.min_health),
+    sort_by: dosState.sort_health ? "health" : "routes",
+    exclude_batch_ext: state.exclude_batch_ext ? "1" : "0",
+    exclude_matrix: dosState.exclude_matrix ? "1" : "0",
+    page: String(dosState.page),
+    per_page: "20",
+  });
+  try {
+    const resp = await fetch(`/api/batches/canonical?${params.toString()}`);
+    const data = await resp.json();
+    if (!data.ok) { $("dosList").innerHTML = `<div class="empty">${esc(data.err)}</div>`; return; }
+
+    const nucSel = $("dosNucleo");
+    const curNuc = dosState.nucleo;
+    nucSel.innerHTML = `<option value="ALL">Núcleo: Todos</option>` +
+      (data.nucleos || []).map((n) => `<option value="${esc(n)}" ${n === curNuc ? "selected" : ""}>${esc(n)}</option>`).join("");
+
+    const pg = data.pagination || {};
+    dosState.pages = pg.pages || 1;
+    $("dosListMeta").textContent = `${fmtInt(pg.total)} de ${fmtInt(data.total_canonical)} canônicos`;
+    $("dosPageInfo").textContent = pg.total ? `${pg.start}–${pg.end} (pág. ${pg.page}/${pg.pages})` : "0";
+    $("btnDosPrev").disabled = (pg.page || 1) <= 1;
+    $("btnDosNext").disabled = (pg.page || 1) >= (pg.pages || 1);
+
+    const items = data.items || [];
+    if (!items.length) {
+      $("dosList").innerHTML = `<div class="empty">Nenhum lote encontrado para este filtro.</div>`;
+      return;
+    }
+    $("dosList").innerHTML = items.map((it) => {
+      const c = it.counts || {};
+      const h = it.health || { score: 0, label: "—", color: "#52647d", lifecycle: "" };
+      const act = it.base_key === dosState.activeKey ? "active" : "";
+      const pill = (lbl, n) => `<span class="pill-rt ${n ? "on" : ""}">${lbl}${n ? ` (${n})` : ""}</span>`;
+      const bTip = it.in_batch_route
+        ? "Lote possui evento explícito de cadastro na rota /batch"
+        : "Lote apareceu nas rotas operacionais, mas NÃO teve evento de cadastro /batch nesta janela de extração";
+      const hCls = h.score >= 80 ? "badge-ok" : (h.score >= 55 ? "badge-warn" : "badge-bad");
+      return `
+        <div class="batch-item ${act}" data-bk="${esc(it.base_key)}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong class="mono">${esc(it.display_key)}</strong>
+            <span style="display:inline-flex;gap:4px;align-items:center;">
+              <span class="badge ${hCls}" title="Score de saúde dos dados (Completude ${h.completeness}/50 + Integridade ${h.integrity}/50)">♥ ${h.score}</span>
+              ${it.is_matrix ? '<span class="badge-matrix">MATRIZ</span>' : ''}
+              ${it.is_spot_ext ? '<span class="badge-ext">EXT</span>' : ''}
+              <span class="badge ${it.in_batch_route ? "badge-ok" : "badge-warn"}" title="${esc(bTip)}">${it.in_batch_route ? "/batch" : "sem /batch"}</span>
+            </span>
+          </div>
+          <div class="small-muted" style="margin-top:2px;">Est. <strong>${esc(it.estrutura)}</strong> · Lote <strong>${esc(it.lote)}</strong> · Núcleo <strong>${esc(it.nucleo || "—")}</strong> · <em>${esc(h.lifecycle)}</em></div>
+          <div class="route-pills">
+            ${pill("Prev", c.forecast)}
+            ${pill("Aloj", c.accommodation)}
+            ${pill("Ração", c.food)}
+            ${pill("Vac", c.vaccination)}
+            ${pill("Abate", c.slaughter)}
+            ${pill("Peso", c.weight)}
+          </div>
+        </div>`;
+    }).join("");
+
+    document.querySelectorAll(".batch-item[data-bk]").forEach((el) => {
+      el.addEventListener("click", () => {
+        dosState.activeKey = el.dataset.bk;
+        document.querySelectorAll(".batch-item").forEach((x) => x.classList.toggle("active", x.dataset.bk === dosState.activeKey));
+        loadDossierDetail(dosState.activeKey);
+      });
+    });
+
+    if (!dosState.activeKey && items.length) {
+      dosState.activeKey = items[0].base_key;
+      const firstEl = document.querySelector(`.batch-item[data-bk="${CSS.escape(dosState.activeKey)}"]`);
+      if (firstEl) firstEl.classList.add("active");
+      loadDossierDetail(dosState.activeKey);
+    }
+  } catch (err) {
+    showToast(`Erro ao listar lotes canônicos: ${err.message}`, true);
+  }
+}
+
+function _renderMiniTable(headers, rows) {
+  if (!rows.length) return `<div class="small-muted" style="padding:4px 0;">Sem registros nesta rota.</div>`;
+  return `<div class="table-wrap"><table><thead><tr>${headers.map((h) => `<th>${esc(h[1])}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map((r) => `<tr>${headers.map((h) => {
+      const v = r[h[0]];
+      return `<td class="mono">${v === null || v === undefined || v === "" ? '<span class="badge badge-warn">—</span>' : esc(String(v).trim())}</td>`;
+    }).join("")}</tr>`).join("") + `</tbody></table></div>`;
+}
+
+async function loadDossierDetail(key) {
+  const card = $("dosDetailCard");
+  card.innerHTML = `<div class="empty">Carregando dossiê de <strong>${esc(key)}</strong>...</div>`;
+  try {
+    const resp = await fetch(`/api/batches/dossier/${encodeURIComponent(key)}`);
+    const d = await resp.json();
+    if (!d.ok) { card.innerHTML = `<div class="empty">${esc(d.err)}</div>`; return; }
+    dosState.lastDossier = d;
+    const b = d.batch;
+    const k = d.kpis;
+    const r = d.routes;
+    const h = d.health || { score: 0, label: "—", color: "#52647d", completeness: 0, integrity: 0, lifecycle: "", issues: [] };
+    const rCirc = 2 * Math.PI * 30;
+    const dash = (Math.max(0, Math.min(100, h.score)) / 100) * rCirc;
+    const gaugeSvg = `<svg viewBox="0 0 84 84" width="74" height="74" style="flex-shrink:0;">
+      <circle cx="42" cy="42" r="30" fill="none" stroke="#e2e8f0" stroke-width="8"></circle>
+      <circle cx="42" cy="42" r="30" fill="none" stroke="${esc(h.color)}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${rCirc.toFixed(1)}" transform="rotate(-90 42 42)"></circle>
+      <text x="42" y="41" text-anchor="middle" font-size="16" font-weight="800" fill="#082a66">${h.score}</text>
+      <text x="42" y="53" text-anchor="middle" font-size="7" font-weight="700" fill="${esc(h.color)}">${esc(h.label)}</text>
+    </svg>`;
+    const issuesHtml = (h.issues || []).length
+      ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;">${h.issues.map((i) => `<span class="badge badge-warn" title="Penalidade: -${i.penalty} pts">${esc(i.code)}: ${esc(i.message)}</span>`).join("")}</div>`
+      : `<div style="margin-top:6px;"><span class="badge badge-ok">Sem penalidades de integridade</span></div>`;
+    card.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid var(--border);padding-bottom:10px;">
+        <div>
+          <h2 style="margin:0;font-size:18px;" class="mono">${esc(b.display_key)} ${b.is_spot_ext ? '<span class="badge-ext">EXT</span>' : ''}</h2>
+          <div class="small-muted" style="margin-top:3px;">
+            Estrutura: <strong>${esc(b.estrutura)}</strong> · Lote: <strong>${esc(b.lote)}</strong> · Núcleo: <strong>${esc(b.nucleo || "—")}</strong>
+            · Variantes unificadas: <code>${esc(b.variants.join(", "))}</code>
+          </div>
+          <div class="small-muted" style="margin-top:2px;">
+            Tag <strong>${b.in_batch_route ? "/batch" : "sem /batch"}</strong>: ${b.in_batch_route ? "cadastro recebido na rota /batch" : "não veio evento de cadastro em /batch nesta janela (auto-criado a partir das rotas operacionais)"}.
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-primary btn-sm" id="btnExportDossierPdf">⬇ Exportar PDF (com gráficos)</button>
+          <button class="btn btn-sm" id="btnExportDossierJson">⬇ JSON</button>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin-top:12px;">
+        ${gaugeSvg}
+        <div style="flex:1;">
+          <div style="font-weight:800;color:var(--primary-dark);">Saúde dos Dados do Lote: ${h.score}/100 (${esc(h.label)})</div>
+          <div class="small-muted">Estágio: <strong>${esc(h.lifecycle)}</strong> · Preenchimento real dos campos: <strong>${(d.field_fill ? d.field_fill.pct : 0)}% (${d.field_fill ? d.field_fill.filled : 0}/${d.field_fill ? d.field_fill.total : 0})</strong> · Completude: <strong>${h.completeness}/50</strong> · Integridade: <strong>${h.integrity}/50</strong></div>
+          <div style="margin-top:5px;background:#dce7f3;border-radius:4px;height:7px;overflow:hidden;display:flex;">
+            <div style="width:${h.completeness}%;background:var(--primary);"></div>
+            <div style="width:${h.integrity}%;background:var(--cyan);"></div>
+          </div>
+          ${issuesHtml}
+        </div>
+      </div>
+
+      <div class="mini-kpis">
+        <div class="mini-kpi"><div class="mk">Aves Previstas</div><div class="mv">${fmtInt(k.forecast_heads)}</div><div class="small-muted">${k.forecast_count} reg.</div></div>
+        <div class="mini-kpi"><div class="mk">Aves Alojadas</div><div class="mv">${fmtInt(k.accommodation_heads)}</div><div class="small-muted">${k.accommodation_count} reg. · mort: ${k.accommodation_mortality}</div></div>
+        <div class="mini-kpi"><div class="mk">Ração Entregue</div><div class="mv">${fmtInt(Math.round(k.food_delivered_kg))} kg</div><div class="small-muted">${k.food_deliveries_count} entrega(s)</div></div>
+        <div class="mini-kpi"><div class="mk">Vac / Med</div><div class="mv">${k.vaccination_count}</div><div class="small-muted">${k.vaccination_sentinel_1899 ? `${k.vaccination_sentinel_1899} c/ data 1899` : "ok"}</div></div>
+        <div class="mini-kpi"><div class="mk">Abate Agendado</div><div class="mv">${fmtInt(k.slaughter_heads)}</div><div class="small-muted">${k.slaughter_count} reg.</div></div>
+        <div class="mini-kpi"><div class="mk">Peso Vivo Líq.</div><div class="mv">${fmtInt(Math.round(k.weight_net_kg))} kg</div><div class="small-muted">${fmtInt(k.weight_heads)} aves · DOA: ${k.weight_doa}</div></div>
+      </div>
+
+      <div class="dossier-section">
+        <h3><span>1. Previsão de Alojamento (<code>/forecastaccommodation</code>)</span><span class="badge badge-route">${r.forecast_accommodations.length}</span></h3>
+        ${_renderMiniTable([["complex_entity_no", "Chave"], ["date_moved_in", "Data Prev."], ["time_moved_in_fmt", "Hora"], ["head_placed", "Aves Prev."]], r.forecast_accommodations)}
+      </div>
+
+      <div class="dossier-section">
+        <h3><span>2. Alojamento Real (<code>/accommodationdata</code>)</span><span class="badge badge-route">${r.accommodation_data.length}</span></h3>
+        ${_renderMiniTable([["complex_entity_no", "Chave"], ["trans_date", "Data"], ["hatchery", "Incubatório"], ["breed_name", "Linhagem"], ["head_placed", "Aves"], ["mortality", "Mort."], ["chick_weight_g_fmt", "Peso Pint."], ["age", "Idade Matriz (sem.)"]], r.accommodation_data)}
+      </div>
+
+      <div class="dossier-section">
+        <h3><span>3. Entregas de Ração (<code>/fooddelivery</code>)</span><span class="badge badge-route">${r.food_deliveries.length}</span></h3>
+        ${_renderMiniTable([["complex_entity_no", "Chave"], ["delivery_date", "Data"], ["feed_type_no", "Tipo"], ["feed_type_name", "Descrição"], ["delivered_weight", "Peso (kg)"], ["vehicle_no", "Placa"]], r.food_deliveries)}
+      </div>
+
+      <div class="dossier-section">
+        <h3><span>4. Vacinação / Medicação (<code>/vaccinationmedication</code>)</span><span class="badge badge-route">${r.vaccination_medications.length}</span></h3>
+        ${_renderMiniTable([["complex_entity_no", "Chave"], ["product_type", "Tipo"], ["product_sku", "Produto"], ["quantity", "Qtd"], ["lot_no", "Lote"], ["withdrawal_days", "Carência"], ["treatment_date_range_fmt", "Período"]], r.vaccination_medications)}
+      </div>
+
+      <div class="dossier-section">
+        <h3><span>5. Agendamentos de Abate (<code>/scheduledslaughter</code>)</span><span class="badge badge-route">${r.scheduled_slaughters.length}</span></h3>
+        ${_renderMiniTable([["complex_entity_no", "Chave"], ["date_sold", "Abate"], ["start_date_catch", "Apanha"], ["gta_number", "GTA"], ["gta_series", "Série"], ["head_count", "Aves"], ["projected_average_weight_fmt", "Peso Proj. (kg)"]], r.scheduled_slaughters)}
+      </div>
+
+      <div class="dossier-section">
+        <h3><span>6. Pesagens de Frango Vivo (<code>/livechickenweight</code>)</span><span class="badge badge-route">${r.live_chicken_weights.length}</span></h3>
+        ${_renderMiniTable([["complex_entity_no", "Chave"], ["fiscal_note", "NF"], ["drive_to_farm_vehicle_no", "Placa"], ["farm_head_count", "Aves"], ["doa", "DOA"], ["farm_gross_weight", "Bruto (kg)"], ["farm_net_weight", "Líq. (kg)"], ["farm_average_weight_fmt", "Médio (kg)"]], r.live_chicken_weights)}
+      </div>
+    `;
+    $("btnExportDossierPdf").addEventListener("click", async () => {
+      showToast("Gerando PDF com gráficos, aguarde...");
+      try {
+        const resp = await fetch(`/api/batches/dossier/${encodeURIComponent(b.base_key)}/pdf`, { method: "POST" });
+        const res = await resp.json();
+        if (!res.ok) { showToast(res.err || "Falha ao gerar PDF.", true); return; }
+        showToast(res.message || "PDF gerado!", false, res.download_url || "");
+        loadExports();
+      } catch (err) {
+        showToast(`Erro ao gerar PDF: ${err.message}`, true);
+      }
+    });
+    $("btnExportDossierJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(dosState.lastDossier, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `dossie_lote_${b.display_key}.json`;
+      a.click();
+    });
+  } catch (err) {
+    card.innerHTML = `<div class="empty">Erro: ${esc(err.message)}</div>`;
+  }
+}
+
+$("dosSearch").addEventListener("input", (e) => {
+  clearTimeout(dosState.timer);
+  dosState.timer = setTimeout(() => { dosState.q = e.target.value.trim(); dosState.page = 1; loadDossierList(); }, 250);
+});
+$("dosNucleo").addEventListener("change", (e) => { dosState.nucleo = e.target.value; dosState.page = 1; loadDossierList(); });
+$("dosMinRoutes").addEventListener("change", (e) => { dosState.min_routes = Number(e.target.value); dosState.page = 1; loadDossierList(); });
+$("dosMinHealth").addEventListener("change", (e) => { dosState.min_health = Number(e.target.value); dosState.page = 1; loadDossierList(); });
+$("dosSortHealth").addEventListener("change", (e) => { dosState.sort_health = e.target.checked; dosState.page = 1; loadDossierList(); });
+$("dosExcludeMatrix").addEventListener("change", (e) => { dosState.exclude_matrix = e.target.checked; dosState.page = 1; loadDossierList(); });
+
+// ---------- Biblioteca de Dados ----------
+let _catalogCache = null;
+
+async function loadCatalog() {
+  if (!_catalogCache) {
+    try {
+      const resp = await fetch("/api/catalog");
+      const data = await resp.json();
+      if (!data.ok) return;
+      _catalogCache = data;
+    } catch (err) {
+      showToast(`Erro ao carregar Biblioteca: ${err.message}`, true);
+      return;
+    }
+  }
+  const c = _catalogCache;
+  $("catMeta").textContent = `Completude geral: ${c.completeness.overall_pct}% (${fmtInt(c.completeness.overall_filled)}/${fmtInt(c.completeness.overall_cells)} células) · Atualizado em ${c.generated_at}`;
+  $("catPipeline").innerHTML = (c.pipeline_steps || []).map((s) => `
+    <div class="step-card">
+      <div class="snum">Etapa ${s.step}</div>
+      <h3>${esc(s.title)}</h3>
+      <p>${esc(s.summary)}</p>
+      <div class="simpact">${esc(s.impact)}</div>
+    </div>
+  `).join("");
+  renderCatalogRoutes();
+}
+
+function renderCatalogRoutes() {
+  if (!_catalogCache) return;
+  const q = ($("catSearch").value || "").trim().toLowerCase();
+  const onlyIssues = $("catOnlyIssues").checked;
+  const sevMap = {
+    OK: ["cat-sev-ok", "OK"],
+    TRATAR_ETL: ["cat-sev-etl", "ETL"],
+    FALHA_ORIGEM: ["cat-sev-bad", "FALHA ORIGEM"],
+  };
+  const htmlParts = [];
+  for (const rt of (_catalogCache.routes || [])) {
+    const fields = (rt.fields || []).filter((f) => {
+      if (onlyIssues && f.severity === "OK") return false;
+      if (!q) return true;
+      const hay = `${rt.route} ${rt.table} ${rt.stage} ${f.json} ${f.db} ${f.meaning} ${f.etl} ${f.anomaly}`.toLowerCase();
+      return hay.includes(q);
+    });
+    if (!fields.length) continue;
+    const rows = fields.map((f) => {
+      const [cls, lbl] = sevMap[f.severity] || ["", f.severity];
+      return `<tr>
+        <td class="mono"><strong>${esc(f.json)}</strong><div class="small-muted">${esc(f.db)}</div></td>
+        <td class="small-muted">${esc(f.type)}</td>
+        <td class="mono" style="white-space:nowrap;"><strong>${f.pct}%</strong><div class="small-muted">${fmtInt(f.filled)}/${fmtInt(f.total)}</div></td>
+        <td><span class="badge ${cls}">${lbl}</span></td>
+        <td>${esc(f.meaning)}</td>
+        <td>${esc(f.etl)}<div class="small-muted" style="margin-top:2px;"><em>${esc(f.anomaly)}</em></div></td>
+      </tr>`;
+    }).join("");
+    htmlParts.push(`
+      <div class="card cat-route-card">
+        <div class="cat-route-head">
+          <h3><code style="background:var(--primary-soft);padding:2px 7px;border-radius:5px;">${esc(rt.route)}</code> · ${esc(rt.stage)}</h3>
+          <span class="badge badge-ok">${fmtInt(rt.row_count)} reg. · média ${rt.avg_fill_pct}%</span>
+        </div>
+        <div class="small-muted" style="margin-bottom:8px;">
+          ${esc(rt.purpose)}<br/>
+          <strong>Junção:</strong> ${esc(rt.join_key)} · <strong>Idempotência:</strong> ${esc(rt.idempotency)}
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Campo (JSON / DB)</th><th>Tipo</th><th>Preench.</th><th>Status</th><th>Significado de Negócio</th><th>Regra ETL / Anomalia</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`);
+  }
+  $("catRoutes").innerHTML = htmlParts.length ? htmlParts.join("") : `<div class="card empty">Nenhum campo corresponde ao filtro.</div>`;
+}
+
+$("catSearch").addEventListener("input", renderCatalogRoutes);
+$("catOnlyIssues").addEventListener("change", renderCatalogRoutes);
+$("btnDosRefresh").addEventListener("click", loadDossierList);
+$("btnDosPrev").addEventListener("click", () => { if (dosState.page > 1) { dosState.page--; loadDossierList(); } });
+$("btnDosNext").addEventListener("click", () => { if (dosState.page < dosState.pages) { dosState.page++; loadDossierList(); } });
+
+loadView();
+</script>
+</body>
+</html>

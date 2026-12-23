@@ -2,3 +2,10 @@ __pycache__/
 *.py[cod]
 .cache/
 .DS_Store
+.venv/
+data/raw/
+data/exports/
+data/mtech.db
+data/mtech.db-wal
+data/mtech.db-shm
+graphify-out/
