@@ -2,6 +2,13 @@
 
 Inspetor de payloads JSON da integração **MTech → AgroCenter**, com **interface Web local (stdlib Python + offline)**, banco relacional **SQLite (MER/DER + idempotência)**, **Dossiê 360° do Lote** com gráficos vetoriais SVG, **Biblioteca de Dados** e exportação de relatórios executivos em **PDF** (identidade visual **C.Vale 60/30/10**).
 
+### Início rápido
+```bash
+./setup.sh   # 1. Cria o .venv, instala dependências e valida o ambiente (primeira vez)
+./start.sh   # 2. Inicia o servidor em http://127.0.0.1:8765 e abre o navegador
+```
+*(Sem abrir o navegador: `./start.sh --no-open` | Outras opções: `./start.sh --help`)*
+
 ---
 
 ## Runbook — Como rodar no computador (Python)
@@ -12,35 +19,44 @@ Inspetor de payloads JSON da integração **MTech → AgroCenter**, com **interf
   - **Ubuntu / Debian:** `sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libcairo2`
   - **Arch Linux:** `sudo pacman -S pango cairo gobject-introspection`
 
-### 2. Clonar e preparar o ambiente
+### 2. Clonar e comissionar o ambiente (`.venv`)
 ```bash
 git clone git@github.com:brunocorisco86/mtech-payload.git
 cd mtech-payload
-
-# Opção A: com uv (recomendado)
-uv venv .venv
-uv pip install --python .venv/bin/python weasyprint
-
-# Opção B: com venv padrão do Python
-python3 -m venv .venv
-.venv/bin/pip install weasyprint
+./setup.sh
 ```
+O script [`setup.sh`](setup.sh) cria o ambiente virtual `.venv`, instala as dependências de [`requirements.txt`](requirements.txt) (usa `uv` automaticamente se disponível, ou `python3 -m venv` + `pip`; passe `--no-uv` para forçar `pip`), cria `data/raw` e `data/exports`, valida a sintaxe Python e verifica o `weasyprint`.
+
+> **Instalação manual (alternativa):**
+> ```bash
+> # com uv
+> uv venv .venv
+> uv pip install --python .venv/bin/python -r requirements.txt
+>
+> # ou com venv padrão do Python
+> python3 -m venv .venv
+> .venv/bin/python -m pip install -r requirements.txt
+> ```
 
 ### 3. Colocar os payloads JSON
 Salve um ou mais arquivos `.json` exportados da fila `integration_mtech` dentro de `data/raw/`:
 ```bash
-mkdir -p data/raw
 cp /caminho/para/seu_payload.json data/raw/
 ```
-*(A pasta `data/raw/` é ignorada pelo Git para não versionar dados corporativos.)*
+*(Os arquivos dentro de `data/raw/` são ignorados pelo Git para não versionar dados corporativos.)*
 
 ### 4. Subir o servidor web local
 ```bash
-.venv/bin/python server.py --open
+./start.sh
 ```
-O servidor sobe em **`http://127.0.0.1:8765`** (use `--port 9000` para trocar a porta ou `--host 0.0.0.0` para liberar na rede local).
+O script [`start.sh`](start.sh) usa o `.venv` do projeto e sobe o servidor em **`http://127.0.0.1:8765`** abrindo o navegador automaticamente.
 
-> **Sem `weasyprint`:** você também pode rodar com `python3 server.py --open` (zero dependências externas). Todas as abas, SQLite, CRUD, CSV, Markdown e SVG funcionam normalmente — apenas a geração de PDF requer `weasyprint` no ambiente.
+Opções úteis:
+```bash
+./start.sh --no-open                  # não abre o navegador
+./start.sh --host 0.0.0.0 --port 9000 # libera na rede local / troca a porta
+./start.sh --help                     # exibe todas as opções
+```
 
 ### 5. Primeiro uso no painel
 1. Na aba **DER / MER**, clique em **⇪ Importar JSON → SQLite** (idempotente — pode clicar quantas vezes quiser sem duplicar).
@@ -86,6 +102,9 @@ Pressione `Ctrl+C` no terminal onde o `server.py` está rodando.
 
 ```text
 AGENTS.md                  # Regras de negócio e guia para agentes de IA
+requirements.txt           # Dependências Python (weasyprint)
+setup.sh                   # Script de comissionamento (.venv + verificação)
+start.sh                   # Script para iniciar o servidor via .venv
 server.py                  # Servidor web local (stdlib Python)
 web/
   index.html               # Interface web SPA C.Vale 60/30/10 (offline, sem CDN)

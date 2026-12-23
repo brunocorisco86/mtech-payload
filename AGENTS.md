@@ -3,10 +3,12 @@
 Guia operacional para agentes que trabalham neste repositório.
 
 ## Ambiente e Execução
-- **Runtime recomendado:** `.venv/bin/python` (CPython 3.13 com `weasyprint==70.0` instalado para geração de PDFs).
-- **Servidor web local (zero dependências externas):**
+- **Runtime obrigatório:** `.venv/bin/python` (CPython 3.13 com dependências de `requirements.txt`, incluindo `weasyprint==70.0` para geração de PDFs).
+- **Comissionamento:** `./setup.sh` (cria `.venv`, instala `requirements.txt`, prepara diretórios e valida sintaxe/WeasyPrint).
+- **Servidor web local:**
   ```bash
-  .venv/bin/python server.py --open   # http://127.0.0.1:8765
+  ./start.sh          # http://127.0.0.1:8765 (usa .venv e abre o navegador)
+  ./start.sh --no-open
   ```
 - **Checagem rápida de sintaxe:**
   ```bash

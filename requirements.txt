@@ -1,0 +1,5 @@
+# Dependências Python do MTech Payload Inspector (C.Vale)
+# O servidor web (server.py), CLI, SQLite, CRUD, CSV, Markdown e SVG usam apenas stdlib Python.
+# A única dependência externa é o WeasyPrint para exportação de relatórios executivos em PDF
+# (Dossiê 360°, Biblioteca de Dados, DER paisagem e relatório no pacote .ZIP).
+weasyprint==70.0
